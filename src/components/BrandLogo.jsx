@@ -1,0 +1,27 @@
+import bbLogoDark from '../assets/bb-logo-dark.png';
+import bbLogoLight from '../assets/bb-logo-light.png';
+
+/**
+ * Official Brand Buddies symmetrical mirrored BB monogram.
+ * Preserves original aspect ratio (561:310) without distortion or redesign.
+ */
+export default function BrandLogo({
+  variant = 'dark',
+  className = 'h-7 w-auto',
+  alt = 'Brand Buddies monogram',
+  decorative = false,
+}) {
+  const src = variant === 'light' ? bbLogoLight : bbLogoDark;
+
+  return (
+    <img
+      src={src}
+      alt={decorative ? '' : alt}
+      aria-hidden={decorative ? 'true' : undefined}
+      width={561}
+      height={310}
+      className={`block select-none object-contain ${className}`}
+      decoding="async"
+    />
+  );
+}

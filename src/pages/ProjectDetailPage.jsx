@@ -1,0 +1,335 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowUpRight, Monitor, Smartphone } from 'lucide-react';
+import SeoHead from '../components/SeoHead';
+import ArrowButton from '../components/ArrowButton';
+import EditorialImage from '../components/EditorialImage';
+import FinalCta from '../components/FinalCta';
+import { PROJECTS, getProjectBySlug } from '../data/projects';
+
+export default function ProjectDetailPage() {
+  const { slug } = useParams();
+  const [deviceView, setDeviceView] = useState('desktop');
+  const project = getProjectBySlug(slug);
+
+  if (!project) {
+    return (
+      <section className="mx-auto max-w-[1380px] px-5 py-28 sm:px-8 lg:px-12">
+        <SeoHead
+          title="Project Not Found"
+          description="The requested Brand Buddies portfolio project could not be found."
+          path={`/work/${slug}`}
+        />
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">404</p>
+        <h1 className="mt-4 font-editorial text-4xl text-[#080808] sm:text-6xl">
+          Project Not Found
+        </h1>
+        <div className="mt-8">
+          <ArrowButton to="/work" variant="primary">
+            Back to Portfolio
+          </ArrowButton>
+        </div>
+      </section>
+    );
+  }
+
+  const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
+  const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+
+  return (
+    <div>
+      <SeoHead
+        title={`${project.title} — ${project.category}`}
+        description={`${project.summary} (${project.statusLabel})`}
+        path={`/work/${project.slug}`}
+      />
+
+      {/* Project Hero */}
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-14 pt-12 sm:pb-20 sm:pt-16">
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <Link
+            to="/work"
+            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#595959] transition-colors hover:text-[#080808]"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            <span>All Work</span>
+          </Link>
+
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="border border-[#080808] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#080808]">
+                  {project.statusLabel}
+                </span>
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                  {project.category}
+                </span>
+              </div>
+
+              <h1 className="mt-5 font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+                {project.title}
+              </h1>
+            </div>
+
+            <div className="lg:col-span-4">
+              <p className="text-base leading-relaxed text-[#595959]">{project.summary}</p>
+            </div>
+          </div>
+
+          {/* Lead Image */}
+          <div className="editorial-image-frame mt-12 aspect-[16/9] border border-[#E5E5E5]">
+            <EditorialImage
+              basePath={project.imageBase}
+              alt={project.imageAlt}
+              width={1400}
+              height={788}
+              sizes="100vw"
+              priority
+              className="h-full w-full object-cover grayscale"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Objectives, Deliverables & Tech Stack */}
+      <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                Project Objectives
+              </p>
+              <h2 className="mt-3 font-editorial text-3xl text-[#080808]">
+                Strategic Intent &amp; UX Goals
+              </h2>
+              <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#595959]">
+                Note: This is a demonstration concept showcase; no live client metrics are implied.
+              </p>
+            </div>
+
+            <div className="space-y-4 lg:col-span-7">
+              {project.objectives.map((obj, idx) => (
+                <div
+                  key={obj}
+                  className="flex items-start gap-4 border border-[#E5E5E5] bg-[#FFFFFF] p-6"
+                >
+                  <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">
+                    0{idx + 1}
+                  </span>
+                  <p className="text-sm leading-relaxed text-[#080808] sm:text-base">{obj}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-16 grid grid-cols-1 gap-8 border-t border-[#E5E5E5] pt-14 md:grid-cols-2">
+            <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
+              <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                Services Delivered
+              </h3>
+              <ul className="mt-5 space-y-3 text-sm text-[#080808] sm:text-base">
+                {project.servicesDelivered.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#080808]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
+              <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                Technologies &amp; Standards
+              </h3>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {project.technologies.map((tech) => (
+                  <span
+                    key={tech}
+                    className="border border-[#E5E5E5] bg-[#F5F4F0] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#080808]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Desktop & Mobile Mockups */}
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-20 sm:py-28">
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E5] pb-8 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
+                Responsive Presentation
+              </p>
+              <h2 className="mt-3 font-editorial text-3xl tracking-editorial text-[#080808] sm:text-5xl">
+                Desktop &amp; Mobile Mockups
+              </h2>
+            </div>
+
+            <div className="inline-flex border border-[#E5E5E5]" role="group" aria-label="Switch mockup viewport">
+              <button
+                type="button"
+                onClick={() => setDeviceView('desktop')}
+                aria-pressed={deviceView === 'desktop'}
+                className={`inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
+                  deviceView === 'desktop'
+                    ? 'bg-[#080808] text-[#FFFFFF]'
+                    : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
+                }`}
+              >
+                <Monitor aria-hidden="true" className="h-4 w-4" />
+                <span>Desktop</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeviceView('mobile')}
+                aria-pressed={deviceView === 'mobile'}
+                className={`inline-flex min-h-[44px] items-center gap-2 border-l border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
+                  deviceView === 'mobile'
+                    ? 'bg-[#080808] text-[#FFFFFF]'
+                    : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
+                }`}
+              >
+                <Smartphone aria-hidden="true" className="h-4 w-4" />
+                <span>Mobile</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-12 flex justify-center bg-[#F5F4F0] p-6 sm:p-12 lg:p-16 border border-[#E5E5E5]">
+            {deviceView === 'desktop' ? (
+              /* Desktop Browser Frame */
+              <div className="w-full max-w-4xl border border-[#080808]/20 bg-[#FFFFFF]">
+                <div className="flex items-center justify-between border-b border-[#E5E5E5] px-4 py-3">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#595959]">
+                    concept-preview / {project.slug}
+                  </span>
+                  <span className="w-8" />
+                </div>
+
+                <div className="p-6 sm:p-10">
+                  <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
+                    <span className="font-editorial text-lg tracking-wider text-[#080808]">
+                      {project.mockup.brandMark}
+                    </span>
+                    <div className="hidden gap-6 text-[10px] uppercase tracking-[0.18em] text-[#595959] sm:flex">
+                      {project.mockup.navItems.map((nav) => (
+                        <span key={nav}>{nav}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+                    <div className="md:col-span-6">
+                      <p className="text-[10px] uppercase tracking-[0.2em] text-[#595959]">
+                        {project.mockup.heroEyebrow}
+                      </p>
+                      <h3 className="mt-3 font-editorial text-3xl leading-tight text-[#080808] sm:text-4xl">
+                        {project.mockup.heroTitle}
+                      </h3>
+                      <span className="mt-6 inline-block border border-[#080808] bg-[#080808] px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                        {project.mockup.heroCta}
+                      </span>
+                    </div>
+                    <div className="aspect-[4/3] overflow-hidden border border-[#E5E5E5] md:col-span-6">
+                      <EditorialImage
+                        basePath={project.imageBase}
+                        alt={`${project.title} desktop mockup preview`}
+                        width={800}
+                        height={600}
+                        sizes="400px"
+                        className="h-full w-full object-cover grayscale"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#E5E5E5] pt-5">
+                    {project.mockup.highlights.map((h) => (
+                      <div key={h.label}>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#595959]">
+                          {h.label}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-[#080808]">{h.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Mobile Device Frame */
+              <div className="w-full max-w-[330px] border-2 border-[#080808] bg-[#FFFFFF] p-4">
+                <div className="mx-auto mb-4 h-1 w-14 bg-[#E5E5E5]" aria-hidden="true" />
+                <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+                  <span className="font-editorial text-sm tracking-wider text-[#080808]">
+                    {project.mockup.brandMark}
+                  </span>
+                  <span className="text-[9px] uppercase tracking-[0.18em] text-[#595959]">
+                    Menu
+                  </span>
+                </div>
+                <div className="mt-5">
+                  <p className="text-[9px] uppercase tracking-[0.2em] text-[#595959]">
+                    {project.mockup.heroEyebrow}
+                  </p>
+                  <h3 className="mt-2 font-editorial text-2xl leading-tight text-[#080808]">
+                    {project.mockup.heroTitle}
+                  </h3>
+                  <div className="mt-4 aspect-[4/3] overflow-hidden border border-[#E5E5E5]">
+                    <EditorialImage
+                      basePath={project.imageBase}
+                      alt={`${project.title} mobile mockup preview`}
+                      width={800}
+                      height={600}
+                      sizes="300px"
+                      className="h-full w-full object-cover grayscale"
+                    />
+                  </div>
+                  <div className="mt-4 bg-[#080808] py-3 text-center text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                    {project.mockup.heroCta}
+                  </div>
+                  <div className="mt-4 space-y-2 border-t border-[#E5E5E5] pt-3">
+                    {project.mockup.highlights.map((h) => (
+                      <div key={h.label} className="flex justify-between text-[11px]">
+                        <span className="text-[#595959]">{h.label}</span>
+                        <span className="font-medium text-[#080808]">{h.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Next Concept Project */}
+      <section className="bg-[#FFFFFF] py-16">
+        <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8 lg:px-12">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+              Next Concept Showcase
+            </p>
+            <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
+          </div>
+          <Link
+            to={`/work/${nextProject.slug}`}
+            className="inline-flex min-h-[48px] items-center gap-2 border border-[#080808] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:bg-[#080808] hover:text-[#FFFFFF]"
+          >
+            <span>View {nextProject.title}</span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      <FinalCta />
+    </div>
+  );
+}
