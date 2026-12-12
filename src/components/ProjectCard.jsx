@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import EditorialImage from './EditorialImage';
 
-export default function ProjectCard({ project, index = 0 }) {
+export default function ProjectCard({ project, index = 0, headingLevel = 'h3' }) {
+  const HeadingTag = headingLevel === 'h2' ? 'h2' : 'h3';
   return (
     <article className="group border-b border-[#E5E5E5] pb-8 md:border-b-0 md:pb-0">
       <Link
@@ -29,9 +30,9 @@ export default function ProjectCard({ project, index = 0 }) {
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#595959]">
               0{index + 1} &mdash; {project.category}
             </p>
-            <h3 className="mt-2 font-editorial text-2xl tracking-tight text-[#080808] sm:text-3xl">
+            <HeadingTag className="mt-2 font-editorial text-2xl tracking-tight text-[#080808] sm:text-3xl">
               {project.title}
-            </h3>
+            </HeadingTag>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-[#595959]">
               {project.summary}
             </p>

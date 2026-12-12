@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MessageSquare } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
+import Breadcrumbs from '../components/Breadcrumbs';
 import ArrowButton from '../components/ArrowButton';
 import { SITE_CONFIG, getWhatsAppHref } from '../config/site';
 import { SERVICES } from '../data/services';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  composeGraphSchema,
+} from '../utils/seoSchema';
 
 const BUDGET_OPTIONS = [
   'Under ₹35,000',
@@ -222,12 +228,24 @@ export default function ContactPage() {
     ].join('\n')
   );
 
+  const breadcrumbItems = [
+    { label: 'Home', to: '/' },
+    { label: 'Contact', to: '/contact' },
+  ];
+
+  const contactStructuredData = composeGraphSchema(
+    buildOrganizationSchema(),
+    buildBreadcrumbSchema(breadcrumbItems)
+  );
+
   return (
     <div>
       <SeoHead
-        title="Contact"
-        description="Start a project with Brand Buddies. Reach our four-founder team in India for website development, digital marketing, SEO, and brand strategy."
+        title="Contact Brand Buddies | Start Your Web or SEO Project in India"
+        rawTitle
+        description="Get in touch with Brand Buddies in India for custom website development, SEO services, social media marketing, and digital brand growth."
         path="/contact"
+        structuredData={contactStructuredData}
       />
 
       <div aria-live="polite" className="visually-hidden">
@@ -236,15 +254,17 @@ export default function ContactPage() {
 
       <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-14 pt-14 sm:pb-20 sm:pt-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <Breadcrumbs items={breadcrumbItems} />
+
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
             Start a Conversation
           </p>
           <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
-            Tell Us What You Are Building.
+            Start Your Digital Project With Brand Buddies.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
             Share your business goals, timeline, and scope below. Every enquiry is reviewed directly
-            by our founders.
+            by our core team.
           </p>
         </div>
       </section>
@@ -318,6 +338,35 @@ export default function ContactPage() {
                   Supporting ambitious small and medium-sized businesses with custom web design,
                   SEO, digital marketing, and branding.
                 </p>
+              </div>
+
+              <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
+                <h2 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                  Explore Studio
+                </h2>
+                <ul className="mt-4 space-y-2.5 text-sm text-[#080808]">
+                  <li>
+                    <Link
+                      to="/services"
+                      className="bb-link-underline inline-flex items-center gap-1.5"
+                    >
+                      <span>Explore Digital Services</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/work" className="bb-link-underline inline-flex items-center gap-1.5">
+                      <span>View Concept Portfolio</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/about" className="bb-link-underline inline-flex items-center gap-1.5">
+                      <span>About Brand Buddies &amp; Our Team</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  </li>
+                </ul>
               </div>
             </aside>
 

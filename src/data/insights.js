@@ -5,6 +5,11 @@ export const INSIGHTS = [
     readTime: '4 min read',
     publishedLabel: 'Studio Essay 01',
     title: 'Why Minimalist Web Architecture Outperforms Cluttered Templates',
+    seoTitle: 'Why Minimalist Web Architecture Converts Better',
+    seoDescription:
+      'Learn how clean website design, typography hierarchy, and fast page load speeds earn trust and improve conversions for small businesses and startups.',
+    relatedServiceSlug: 'website-development',
+    relatedProjectSlugs: ['kora-dining', 'verve-advisory'],
     excerpt:
       'How generous whitespace, clear typographic hierarchy, and purposeful page speed earn trust faster for small and growing businesses.',
     body: [
@@ -19,6 +24,11 @@ export const INSIGHTS = [
     readTime: '5 min read',
     publishedLabel: 'Studio Essay 02',
     title: 'Technical SEO Foundations Every Growing Business Needs Before Scaling Ads',
+    seoTitle: 'Technical SEO Foundations Before Scaling Paid Ads',
+    seoDescription:
+      'Why fixing technical SEO, heading structure, local search signals, and Core Web Vitals before launching digital ads protects your marketing budget.',
+    relatedServiceSlug: 'seo',
+    relatedProjectSlugs: ['maison-velour', 'kora-dining'],
     excerpt:
       'Paid traffic amplifies whatever landing experience you send it to. Fixing site structure, local signals, and Core Web Vitals first protects your budget.',
     body: [
@@ -33,6 +43,11 @@ export const INSIGHTS = [
     readTime: '4 min read',
     publishedLabel: 'Studio Essay 03',
     title: 'Building a Cohesive Visual Identity Without Overcomplicating Your Brand',
+    seoTitle: 'Cohesive Visual Identity for Startups & Growing Brands',
+    seoDescription:
+      'How disciplined typography, a restrained colour palette, and consistent art direction help startups and small businesses build online brand authority.',
+    relatedServiceSlug: 'branding-creative-strategy',
+    relatedProjectSlugs: ['maison-velour', 'aranya-estates'],
     excerpt:
       'Why disciplined typography, a restrained colour system, and consistent art direction beat complex brand manuals for agile teams.',
     body: [
@@ -47,6 +62,11 @@ export const INSIGHTS = [
     readTime: '5 min read',
     publishedLabel: 'Studio Essay 04',
     title: 'Aligning Social Campaigns With Purpose-Built Landing Pages',
+    seoTitle: 'Aligning Social Media Campaigns With Landing Pages',
+    seoDescription:
+      'Bridge the gap between social media advertising and website enquiry forms with purpose-built landing pages that turn clicks into real conversations.',
+    relatedServiceSlug: 'digital-marketing',
+    relatedProjectSlugs: ['aranya-estates', 'verve-advisory'],
     excerpt:
       'Bridging the gap between ad creative and your website enquiry form so interested prospects do not drop off mid-journey.',
     body: [

@@ -12,9 +12,22 @@ import FinalCta from '../components/FinalCta';
 import { SERVICES } from '../data/services';
 import { PROJECTS } from '../data/projects';
 import { PROCESS_STAGES } from '../data/process';
+import { INSIGHTS } from '../data/insights';
 import { SITE_CONFIG } from '../config/site';
+import {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  composeGraphSchema,
+} from '../utils/seoSchema';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const SERVICE_CTA_LABELS = {
+  'website-development': 'Explore Web Development',
+  'digital-marketing': 'Explore Digital Marketing',
+  seo: 'Explore SEO Services',
+  'branding-creative-strategy': 'Explore Brand Strategy',
+};
 
 export default function HomePage() {
   const rootRef = useRef(null);
@@ -88,22 +101,21 @@ export default function HomePage() {
     return () => mm.revert();
   }, []);
 
-  const organizationLd = {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    name: SITE_CONFIG.brandName,
-    description:
-      'Four-founder independent digital creative studio in India providing website development, digital marketing, SEO, and branding strategy.',
-    email: SITE_CONFIG.email,
-    areaServed: 'India',
-  };
+  const homeStructuredData = composeGraphSchema(
+    buildOrganizationSchema(),
+    buildWebSiteSchema()
+  );
 
   return (
     <div ref={rootRef}>
       <SeoHead
-        description="Brand Buddies is an independent four-founder digital creative studio in India crafting bespoke websites, digital marketing, SEO, and brand strategy."
+        title="Brand Buddies — Digital Marketing & Website Development Agency India"
+        rawTitle
+        description="Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO."
         path="/"
-        structuredData={organizationLd}
+        image="/images/hero-studio-1400.jpg"
+        imageAlt="Monochrome architectural view of the Brand Buddies digital studio in India"
+        structuredData={homeStructuredData}
       />
 
       {/* 1. HERO SECTION */}
@@ -111,7 +123,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-5">
             <p className="hero-reveal text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-              INDEPENDENT DIGITAL CREATIVE STUDIO
+              DIGITAL MARKETING &amp; WEB DEVELOPMENT AGENCY &middot; INDIA
             </p>
             <p className="hero-reveal text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
               {SITE_CONFIG.tagline}
@@ -121,15 +133,15 @@ export default function HomePage() {
           <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
             <div className="lg:col-span-8">
               <h1 className="hero-reveal font-editorial text-[2.75rem] font-normal leading-[0.98] tracking-editorial text-[#080808] sm:text-6xl md:text-7xl lg:text-[5.25rem]">
-                WE MAKE BRANDS
-                <span className="mt-1 block italic">IMPOSSIBLE TO IGNORE.</span>
+                WEB DEVELOPMENT, SEO
+                <span className="mt-1 block italic">&amp; DIGITAL BRAND GROWTH.</span>
               </h1>
             </div>
 
             <div className="hero-reveal lg:col-span-4 lg:pb-2">
               <p className="text-base leading-relaxed text-[#595959] sm:text-[17px]">
-                We build meaningful digital experiences, powerful websites and marketing strategies
-                that help ambitious businesses grow.
+                Brand Buddies builds bespoke websites, search engine optimization foundations, and
+                digital marketing strategies that help startups and small businesses in India grow.
               </p>
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
@@ -148,7 +160,7 @@ export default function HomePage() {
             <div className="editorial-image-frame relative aspect-[16/10] border border-[#E5E5E5] lg:col-span-9 lg:aspect-[16/9]">
               <EditorialImage
                 basePath="/images/hero-studio"
-                alt="Monochrome architectural view of the Brand Buddies creative studio environment"
+                alt="Monochrome architectural interior of the Brand Buddies digital studio in India"
                 width={1400}
                 height={788}
                 sizes="(max-width: 1024px) 100vw, 75vw"
@@ -177,11 +189,30 @@ export default function HomePage() {
 
               <div className="border-t border-[#E5E5E5] pt-5">
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
-                  Four Founders. One Studio.
+                  One Studio. Four Disciplines.
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-[#595959]">
-                  Web development, SEO, digital marketing, and creative direction built specifically
-                  for growing SMBs.
+                  <Link
+                    to="/services/website-development"
+                    className="underline decoration-[#080808]/30 underline-offset-4 hover:text-[#080808] hover:decoration-[#080808]"
+                  >
+                    Website development
+                  </Link>
+                  ,{' '}
+                  <Link
+                    to="/services/seo"
+                    className="underline decoration-[#080808]/30 underline-offset-4 hover:text-[#080808] hover:decoration-[#080808]"
+                  >
+                    SEO services
+                  </Link>
+                  ,{' '}
+                  <Link
+                    to="/services/digital-marketing"
+                    className="underline decoration-[#080808]/30 underline-offset-4 hover:text-[#080808] hover:decoration-[#080808]"
+                  >
+                    digital marketing
+                  </Link>
+                  , and creative direction for growing businesses.
                 </p>
               </div>
             </div>
@@ -201,20 +232,39 @@ export default function HomePage() {
                 GOOD DESIGN GETS ATTENTION. GREAT STRATEGY GETS RESULTS.
               </h2>
               <p className="mt-6 text-base leading-relaxed text-[#595959] sm:text-lg">
-                Founded by four digital practitioners in India, Brand Buddies unites editorial
-                design, modern web engineering, search visibility, and performance marketing under
-                one roof. We help small and medium-sized businesses move past forgettable templates
-                to build a digital presence that commands confidence.
+                Based in India, Brand Buddies unites editorial{' '}
+                <Link
+                  to="/services/website-development"
+                  className="text-[#080808] underline decoration-[#080808]/35 underline-offset-4 hover:decoration-[#080808]"
+                >
+                  website design
+                </Link>
+                , modern web engineering,{' '}
+                <Link
+                  to="/services/seo"
+                  className="text-[#080808] underline decoration-[#080808]/35 underline-offset-4 hover:decoration-[#080808]"
+                >
+                  search visibility
+                </Link>
+                , and performance marketing under one roof. We help startups, entrepreneurs, and
+                small businesses move past forgettable templates to build an online presence that
+                commands confidence.
               </p>
               <p className="mt-4 text-base leading-relaxed text-[#595959]">
                 Every engagement starts with commercial clarity: who your buyers are, what sets
-                your business apart, and how your website and marketing channels work together to
-                create real momentum.
+                your business apart, and how your website and{' '}
+                <Link
+                  to="/services/digital-marketing"
+                  className="text-[#080808] underline decoration-[#080808]/35 underline-offset-4 hover:decoration-[#080808]"
+                >
+                  digital marketing channels
+                </Link>{' '}
+                work together to create real momentum.
               </p>
 
               <div className="mt-8">
                 <ArrowButton to="/about" variant="secondary">
-                  Inside The Studio
+                  Meet Our Team &amp; Story
                 </ArrowButton>
               </div>
             </div>
@@ -224,8 +274,8 @@ export default function HomePage() {
                 <EditorialImage
                   basePath="/images/about-editorial"
                   alt="Overhead monochrome photograph of design strategy layout sheets and architectural drafting tools"
-                  width={1050}
-                  height={1400}
+                  width={1400}
+                  height={1867}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="h-full w-full object-cover grayscale"
                 />
@@ -251,7 +301,7 @@ export default function HomePage() {
               to="/services"
               className="bb-link-underline inline-flex min-h-[44px] items-center gap-2 self-start text-xs font-medium uppercase tracking-[0.18em] text-[#080808] md:self-auto"
             >
-              <span>All Services</span>
+              <span>View All Services</span>
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
@@ -270,17 +320,19 @@ export default function HomePage() {
                       <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">
                         {service.number}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveService(isOpen ? -1 : index)}
-                        aria-expanded={isOpen}
-                        className="text-left font-editorial text-2xl tracking-tight text-[#080808] transition-opacity hover:opacity-75 sm:text-4xl"
-                      >
-                        {service.title}
-                      </button>
+                      <h3 className="font-editorial text-2xl tracking-tight text-[#080808] sm:text-4xl">
+                        <button
+                          type="button"
+                          onClick={() => setActiveService(isOpen ? -1 : index)}
+                          aria-expanded={isOpen}
+                          className="text-left transition-opacity hover:opacity-75"
+                        >
+                          {service.title}
+                        </button>
+                      </h3>
                     </div>
 
-                    <div className="lg:col-span-5">
+                    <div className="lg:col-span-4">
                       <p className="text-base leading-relaxed text-[#595959]">
                         {service.summary}
                       </p>
@@ -289,7 +341,10 @@ export default function HomePage() {
                         <ul className="mt-5 grid grid-cols-1 gap-2 border-t border-[#E5E5E5] pt-4 text-xs text-[#080808] sm:grid-cols-2">
                           {service.deliverables.slice(0, 4).map((item) => (
                             <li key={item} className="flex items-start gap-2">
-                              <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 bg-[#080808]" />
+                              <span
+                                aria-hidden="true"
+                                className="mt-1.5 h-1 w-1 shrink-0 bg-[#080808]"
+                              />
                               <span>{item}</span>
                             </li>
                           ))}
@@ -297,13 +352,12 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-4 lg:col-span-2 lg:justify-end">
+                    <div className="flex items-center gap-4 lg:col-span-3 lg:justify-end">
                       <Link
                         to={`/services/${service.slug}`}
-                        aria-label={`Explore ${service.title}`}
                         className="group inline-flex min-h-[44px] items-center gap-2 border border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]"
                       >
-                        <span>Details</span>
+                        <span>{SERVICE_CTA_LABELS[service.slug] || `Explore ${service.shortTitle}`}</span>
                         <ArrowUpRight
                           aria-hidden="true"
                           className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
@@ -330,8 +384,8 @@ export default function HomePage() {
                 Built Across Industries.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#595959]">
-                Demonstration concept studies illustrating our design and engineering standards
-                across hospitality, salons, real estate, and advisory firms.
+                Demonstration concept studies illustrating our website design and engineering
+                standards across hospitality, salons, real estate, and business advisory firms.
               </p>
             </div>
             <Link
@@ -366,8 +420,8 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-[#FFFFFF]/65">
-              Four clear stages keep every founder, designer, developer, and strategist aligned on
-              outcomes.
+              Four clear stages keep every designer, developer, and marketing strategist aligned on
+              measurable business outcomes.
             </p>
           </div>
 
@@ -397,7 +451,67 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. FINAL CTA */}
+      {/* 6. STUDIO INSIGHTS */}
+      <section className="bg-[#FFFFFF] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E5] pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
+                Insights &amp; Perspectives
+              </p>
+              <h2 className="mt-4 font-editorial text-3xl tracking-editorial text-[#080808] sm:text-5xl">
+                Notes on Web Craft, SEO &amp; Growth.
+              </h2>
+            </div>
+            <Link
+              to="/insights"
+              className="bb-link-underline inline-flex min-h-[44px] items-center gap-2 self-start text-xs font-medium uppercase tracking-[0.18em] text-[#080808] md:self-auto"
+            >
+              <span>Read All Insights</span>
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {INSIGHTS.slice(0, 2).map((article) => (
+              <article
+                key={article.slug}
+                className="group flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-7 transition-colors hover:border-[#080808]"
+              >
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                    {article.category} &middot; {article.readTime}
+                  </p>
+                  <h3 className="mt-3 font-editorial text-2xl leading-snug tracking-tight text-[#080808]">
+                    <Link
+                      to={`/insights/${article.slug}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {article.title}
+                    </Link>
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#595959]">{article.excerpt}</p>
+                </div>
+
+                <div className="mt-6 border-t border-[#E5E5E5] pt-4">
+                  <Link
+                    to={`/insights/${article.slug}`}
+                    className="inline-flex min-h-[36px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]"
+                  >
+                    <span>Read Article</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                    />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FINAL CTA */}
       <FinalCta />
     </div>
   );
