@@ -10,6 +10,9 @@ export const PROJECTS = [
   {
     slug: 'kora-dining',
     title: 'Kora Dining',
+    seoTitle: 'Kora Dining — Restaurant Website Design & Local SEO Concept',
+    seoDescription:
+      'Concept case study for Kora Dining: custom restaurant website design, mobile tasting menu UX, and local SEO architecture by Brand Buddies India.',
     category: 'Restaurant Websites',
     statusLabel: 'Concept Showcase',
     year: 'Concept Study',
@@ -19,6 +22,7 @@ export const PROJECTS = [
       'Monochrome editorial photograph of an intimate contemporary dining room with minimalist seating and pendant lighting',
     summary:
       'An atmospheric digital flagship and reservation showcase designed for an ingredient-driven contemporary dining concept.',
+    serviceSlugs: ['website-development', 'seo', 'branding-creative-strategy'],
     objectives: [
       'Translate the quiet, tactile atmosphere of an intimate dining room into a distraction-free web experience.',
       'Make seasonal tasting menus readable on mobile without relying on slow PDF downloads.',
@@ -46,6 +50,9 @@ export const PROJECTS = [
   {
     slug: 'maison-velour',
     title: 'Maison Velour',
+    seoTitle: 'Maison Velour — Salon Website Design & Local SEO Concept',
+    seoDescription:
+      'Concept case study for Maison Velour: beauty salon website design, service tier UX, and local SEO optimization by Brand Buddies India.',
     category: 'Beauty & Salon Websites',
     statusLabel: 'Concept Showcase',
     year: 'Concept Study',
@@ -55,6 +62,7 @@ export const PROJECTS = [
       'Monochrome architectural photograph of a serene luxury hair and beauty salon with stone counters and arched mirrors',
     summary:
       'A refined service menu and appointment journey crafted for a modern botanical hair studio and skin care atelier.',
+    serviceSlugs: ['branding-creative-strategy', 'website-development', 'seo', 'digital-marketing'],
     objectives: [
       'Elevate perceived brand value above cluttered directory listings through calm editorial restraint.',
       'Structure complex hair, colour, and ritual treatments into scannable tiers with transparent durations.',
@@ -82,6 +90,9 @@ export const PROJECTS = [
   {
     slug: 'aranya-estates',
     title: 'Aranya Estates',
+    seoTitle: 'Aranya Estates — Real Estate Website Design Concept',
+    seoDescription:
+      'Concept case study for Aranya Estates: bespoke real estate website development, architectural property showcase, and lead capture by Brand Buddies.',
     category: 'Real Estate Websites',
     statusLabel: 'Concept Showcase',
     year: 'Concept Study',
@@ -91,6 +102,7 @@ export const PROJECTS = [
       'Black and white architectural photograph of a modern cantilevered concrete villa with glass walls and reflecting pool',
     summary:
       'An architectural property showcase and private viewing portal built for boutique luxury residences.',
+    serviceSlugs: ['website-development', 'branding-creative-strategy', 'digital-marketing'],
     objectives: [
       'Present architectural floor plans, spatial photography, and material specifications with gallery-grade clarity.',
       'Replace generic property portal templates with a high-trust private viewing enquiry flow.',
@@ -118,6 +130,9 @@ export const PROJECTS = [
   {
     slug: 'verve-advisory',
     title: 'Verve Advisory',
+    seoTitle: 'Verve Advisory — Business Website Development Concept',
+    seoDescription:
+      'Concept case study for Verve Advisory: corporate B2B business website development, editorial insights architecture, and technical SEO by Brand Buddies.',
     category: 'Business Websites',
     statusLabel: 'Concept Showcase',
     year: 'Concept Study',
@@ -127,6 +142,7 @@ export const PROJECTS = [
       'High-contrast monochrome architectural photograph of a modern corporate atrium with a geometric staircase',
     summary:
       'A crisp, authoritative corporate web platform and editorial insights hub for an independent SMB advisory practice.',
+    serviceSlugs: ['website-development', 'seo', 'digital-marketing', 'branding-creative-strategy'],
     objectives: [
       'Establish instant executive credibility for an emerging B2B consultancy competing against legacy firms.',
       'Organize practice areas, founder viewpoints, and downloadable briefs with Swiss typographic precision.',

@@ -2,10 +2,17 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Monitor, Smartphone } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
+import Breadcrumbs from '../components/Breadcrumbs';
 import ArrowButton from '../components/ArrowButton';
 import EditorialImage from '../components/EditorialImage';
 import FinalCta from '../components/FinalCta';
 import { PROJECTS, getProjectBySlug } from '../data/projects';
+import { getServiceBySlug } from '../data/services';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  composeGraphSchema,
+} from '../utils/seoSchema';
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
@@ -19,6 +26,7 @@ export default function ProjectDetailPage() {
           title="Project Not Found"
           description="The requested Brand Buddies portfolio project could not be found."
           path={`/work/${slug}`}
+          noIndex
         />
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">404</p>
         <h1 className="mt-4 font-editorial text-4xl text-[#080808] sm:text-6xl">
@@ -35,18 +43,37 @@ export default function ProjectDetailPage() {
 
   const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+  const relatedProjects = PROJECTS.filter((p) => p.slug !== project.slug);
+  const usedServices = (project.serviceSlugs || []).map(getServiceBySlug).filter(Boolean);
+
+  const breadcrumbItems = [
+    { label: 'Home', to: '/' },
+    { label: 'Work', to: '/work' },
+    { label: project.title, to: `/work/${project.slug}` },
+  ];
+
+  const projectStructuredData = composeGraphSchema(
+    buildOrganizationSchema(),
+    buildBreadcrumbSchema(breadcrumbItems)
+  );
 
   return (
     <div>
       <SeoHead
-        title={`${project.title} — ${project.category}`}
-        description={`${project.summary} (${project.statusLabel})`}
+        title={`${project.seoTitle} | Brand Buddies`}
+        rawTitle
+        description={project.seoDescription}
         path={`/work/${project.slug}`}
+        image={`${project.imageBase}-1400.jpg`}
+        imageAlt={project.imageAlt}
+        structuredData={projectStructuredData}
       />
 
       {/* Project Hero */}
       <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-14 pt-12 sm:pb-20 sm:pt-16">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <Breadcrumbs items={breadcrumbItems} />
+
           <Link
             to="/work"
             className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#595959] transition-colors hover:text-[#080808]"
@@ -82,7 +109,7 @@ export default function ProjectDetailPage() {
               basePath={project.imageBase}
               alt={project.imageAlt}
               width={1400}
-              height={788}
+              height={1050}
               sizes="100vw"
               priority
               className="h-full w-full object-cover grayscale"
@@ -130,11 +157,34 @@ export default function ProjectDetailPage() {
               <ul className="mt-5 space-y-3 text-sm text-[#080808] sm:text-base">
                 {project.servicesDelivered.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#080808]" />
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#080808]"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
+
+              {usedServices.length > 0 && (
+                <div className="mt-6 border-t border-[#E5E5E5] pt-5">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                    Explore Service Capabilities
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {usedServices.map((srv) => (
+                      <Link
+                        key={srv.slug}
+                        to={`/services/${srv.slug}`}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#E5E5E5] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#080808] transition-colors hover:border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]"
+                      >
+                        <span>{srv.shortTitle}</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
@@ -169,7 +219,11 @@ export default function ProjectDetailPage() {
               </h2>
             </div>
 
-            <div className="inline-flex border border-[#E5E5E5]" role="group" aria-label="Switch mockup viewport">
+            <div
+              className="inline-flex border border-[#E5E5E5]"
+              role="group"
+              aria-label="Switch mockup viewport"
+            >
               <button
                 type="button"
                 onClick={() => setDeviceView('desktop')}
@@ -199,7 +253,7 @@ export default function ProjectDetailPage() {
             </div>
           </div>
 
-          <div className="mt-12 flex justify-center bg-[#F5F4F0] p-6 sm:p-12 lg:p-16 border border-[#E5E5E5]">
+          <div className="mt-12 flex justify-center border border-[#E5E5E5] bg-[#F5F4F0] p-6 sm:p-12 lg:p-16">
             {deviceView === 'desktop' ? (
               /* Desktop Browser Frame */
               <div className="w-full max-w-4xl border border-[#080808]/20 bg-[#FFFFFF]">
@@ -242,7 +296,7 @@ export default function ProjectDetailPage() {
                     <div className="aspect-[4/3] overflow-hidden border border-[#E5E5E5] md:col-span-6">
                       <EditorialImage
                         basePath={project.imageBase}
-                        alt={`${project.title} desktop mockup preview`}
+                        alt={`${project.title} responsive desktop website design preview`}
                         width={800}
                         height={600}
                         sizes="400px"
@@ -285,7 +339,7 @@ export default function ProjectDetailPage() {
                   <div className="mt-4 aspect-[4/3] overflow-hidden border border-[#E5E5E5]">
                     <EditorialImage
                       basePath={project.imageBase}
-                      alt={`${project.title} mobile mockup preview`}
+                      alt={`${project.title} responsive mobile website design preview`}
                       width={800}
                       height={600}
                       sizes="300px"
@@ -310,22 +364,56 @@ export default function ProjectDetailPage() {
         </div>
       </section>
 
-      {/* Next Concept Project */}
-      <section className="bg-[#FFFFFF] py-16">
-        <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8 lg:px-12">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-              Next Concept Showcase
-            </p>
-            <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
+      {/* Related Concept Projects & Next Project */}
+      <section className="bg-[#FFFFFF] py-16 sm:py-20">
+        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col items-start justify-between gap-6 border-b border-[#E5E5E5] pb-10 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                Next Concept Showcase
+              </p>
+              <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/work"
+                className="inline-flex min-h-[48px] items-center gap-2 border border-[#E5E5E5] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808]"
+              >
+                <span>Back to All Work</span>
+              </Link>
+              <Link
+                to={`/work/${nextProject.slug}`}
+                className="inline-flex min-h-[48px] items-center gap-2 border border-[#080808] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:bg-[#080808] hover:text-[#FFFFFF]"
+              >
+                <span>View {nextProject.title}</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
-          <Link
-            to={`/work/${nextProject.slug}`}
-            className="inline-flex min-h-[48px] items-center gap-2 border border-[#080808] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:bg-[#080808] hover:text-[#FFFFFF]"
-          >
-            <span>View {nextProject.title}</span>
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
+
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {relatedProjects.map((rel) => (
+              <Link
+                key={rel.slug}
+                to={`/work/${rel.slug}`}
+                className="group flex flex-col justify-between border border-[#E5E5E5] p-5 transition-colors hover:border-[#080808]"
+              >
+                <div>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                    {rel.category}
+                  </span>
+                  <h3 className="mt-2 font-editorial text-xl text-[#080808]">{rel.title}</h3>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
+                  <span>View {rel.title}</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                  />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

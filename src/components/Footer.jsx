@@ -35,9 +35,9 @@ export default function Footer() {
             </Link>
 
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#FFFFFF]/70">
-              An independent four-founder digital creative studio in India partnering with ambitious
-              small and medium-sized businesses on bespoke websites, branding, SEO, and digital
-              marketing.
+              An independent digital marketing and website development studio in India partnering
+              with startups and small businesses on custom websites, branding, SEO, and online
+              brand growth.
             </p>
           </div>
 

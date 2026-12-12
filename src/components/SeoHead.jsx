@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SITE_CONFIG } from '../config/site';
+import { toAbsoluteUrl } from '../utils/seoSchema';
 
 function upsertMeta(selector, attrs) {
   let el = document.head.querySelector(selector);
@@ -8,33 +9,73 @@ function upsertMeta(selector, attrs) {
     document.head.appendChild(el);
   }
   Object.entries(attrs).forEach(([k, v]) => {
-    if (v) el.setAttribute(k, v);
+    if (v !== undefined && v !== null && v !== '') {
+      el.setAttribute(k, v);
+    }
   });
 }
 
 export default function SeoHead({
   title,
+  rawTitle = false,
   description,
   path = '/',
   type = 'website',
+  image = SITE_CONFIG.defaultOgImage,
+  imageAlt = 'Brand Buddies — Digital Marketing and Website Development Studio in India',
+  noIndex = false,
   structuredData = null,
 }) {
-  const fullTitle = title
-    ? `${title} | ${SITE_CONFIG.brandName}`
-    : `${SITE_CONFIG.brandName} — Independent Digital Creative Studio`;
+  const fullTitle = rawTitle
+    ? title
+    : title
+      ? `${title} | ${SITE_CONFIG.brandName}`
+      : `${SITE_CONFIG.brandName} — Digital Marketing & Website Development Agency India`;
+
+  const serializedLd = structuredData ? JSON.stringify(structuredData) : '';
 
   useEffect(() => {
+    document.documentElement.lang = 'en';
     document.title = fullTitle;
 
-    upsertMeta('meta[name="description"]', { name: 'description', content: description });
-    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: fullTitle });
-    upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description });
-    upsertMeta('meta[property="og:type"]', { property: 'og:type', content: type });
+    const absoluteImage = toAbsoluteUrl(image || SITE_CONFIG.defaultOgImage);
+    const canonicalUrl = toAbsoluteUrl(path);
 
-    // Canonical & Open Graph URL when production domain is configured
+    upsertMeta('meta[name="description"]', { name: 'description', content: description });
+    upsertMeta('meta[name="robots"]', {
+      name: 'robots',
+      content: noIndex ? 'noindex, nofollow' : 'index, follow',
+    });
+
+    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: fullTitle });
+    upsertMeta('meta[property="og:description"]', {
+      property: 'og:description',
+      content: description,
+    });
+    upsertMeta('meta[property="og:type"]', { property: 'og:type', content: type });
+    upsertMeta('meta[property="og:site_name"]', {
+      property: 'og:site_name',
+      content: SITE_CONFIG.brandName,
+    });
+    upsertMeta('meta[property="og:locale"]', { property: 'og:locale', content: 'en_IN' });
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: absoluteImage });
+    upsertMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: imageAlt });
+
+    upsertMeta('meta[name="twitter:card"]', {
+      name: 'twitter:card',
+      content: 'summary_large_image',
+    });
+    upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: fullTitle });
+    upsertMeta('meta[name="twitter:description"]', {
+      name: 'twitter:description',
+      content: description,
+    });
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: absoluteImage });
+    upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt', content: imageAlt });
+
+    // Canonical & Open Graph URL (omitted on noIndex error pages)
     const existingCanonical = document.head.querySelector('link[rel="canonical"]');
-    if (SITE_CONFIG.siteUrl) {
-      const canonicalUrl = `${SITE_CONFIG.siteUrl}${path === '/' ? '' : path}`;
+    if (!noIndex && SITE_CONFIG.siteUrl) {
       if (existingCanonical) {
         existingCanonical.setAttribute('href', canonicalUrl);
       } else {
@@ -44,8 +85,10 @@ export default function SeoHead({
         document.head.appendChild(link);
       }
       upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
-    } else if (existingCanonical) {
-      existingCanonical.remove();
+    } else {
+      if (existingCanonical) existingCanonical.remove();
+      const existingOgUrl = document.head.querySelector('meta[property="og:url"]');
+      if (existingOgUrl) existingOgUrl.remove();
     }
 
     // Google Search Console verification tag (only when configured)
@@ -72,16 +115,16 @@ export default function SeoHead({
 
     // Structured data JSON-LD
     const existingLd = document.getElementById('bb-jsonld');
-    if (structuredData) {
+    if (serializedLd) {
       const script = existingLd || document.createElement('script');
       script.id = 'bb-jsonld';
       script.type = 'application/ld+json';
-      script.textContent = JSON.stringify(structuredData);
+      script.textContent = serializedLd;
       if (!existingLd) document.head.appendChild(script);
     } else if (existingLd) {
       existingLd.remove();
     }
-  }, [fullTitle, description, path, type, structuredData]);
+  }, [fullTitle, description, path, type, image, imageAlt, noIndex, serializedLd]);
 
   return null;
 }

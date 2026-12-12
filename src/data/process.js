@@ -4,7 +4,7 @@ export const PROCESS_STAGES = [
     title: 'Discover',
     subtitle: 'Understand the client’s business, customers and objectives.',
     detail:
-      'We begin with direct founder-led discovery—auditing your market position, customer journey, current website friction, and commercial goals before proposing a single pixel or campaign.',
+      'We begin with collaborative strategy discovery—auditing your market position, customer journey, current website friction, and commercial goals before proposing a single pixel or campaign.',
   },
   {
     step: '02',

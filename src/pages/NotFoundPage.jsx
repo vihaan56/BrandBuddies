@@ -8,6 +8,7 @@ export default function NotFoundPage() {
         title="Page Not Found"
         description="The page you requested could not be found on Brand Buddies."
         path="/404"
+        noIndex
       />
       <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#595959]">404 &mdash; Error</p>
       <h1 className="mt-5 font-editorial text-4xl tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
