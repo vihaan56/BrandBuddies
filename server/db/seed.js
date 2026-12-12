@@ -1,0 +1,270 @@
+import crypto from 'node:crypto';
+import { DEFAULT_ROLE_TEMPLATES } from '../../shared/rbac.js';
+import { INSIGHTS } from '../../src/data/insights.js';
+import { PROJECTS } from '../../src/data/projects.js';
+import { TEAM_MEMBERS } from '../../src/data/team.js';
+import { SERVICES } from '../../src/data/services.js';
+
+export async function seedInitialData(db) {
+  const now = new Date().toISOString();
+
+  // 1. Seed default role templates idempotently
+  for (const tpl of DEFAULT_ROLE_TEMPLATES) {
+    const existing = await db.get(
+      'SELECT role_key FROM role_templates WHERE role_key = $1',
+      [tpl.key],
+    );
+    if (!existing) {
+      await db.run(
+        `INSERT INTO role_templates (role_key, label, description, permissions_json, updated_by, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [tpl.key, tpl.label, tpl.description, JSON.stringify(tpl.permissions), 'system', now],
+      );
+    }
+  }
+
+  // 2. Seed initial blogs from INSIGHTS if empty
+  const blogCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_blogs');
+  if (Number(blogCountRow?.count || 0) === 0) {
+    for (const item of INSIGHTS) {
+      await db.run(
+        `INSERT INTO cms_blogs (
+          id, slug, title, category, read_time, published_label, excerpt, body_json,
+          seo_title, seo_description, related_service_slug, related_project_slugs_json,
+          status, published_at, updated_by, created_at, updated_at
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+        [
+          crypto.randomUUID(),
+          item.slug,
+          item.title,
+          item.category,
+          item.readTime,
+          item.publishedLabel,
+          item.excerpt,
+          JSON.stringify(item.body || []),
+          item.seoTitle || '',
+          item.seoDescription || '',
+          item.relatedServiceSlug || '',
+          JSON.stringify(item.relatedProjectSlugs || []),
+          'published',
+          now,
+          'system',
+          now,
+          now,
+        ],
+      );
+    }
+  }
+
+  // 3. Seed initial projects from PROJECTS if empty
+  const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');
+  if (Number(projectCountRow?.count || 0) === 0) {
+    for (const p of PROJECTS) {
+      await db.run(
+        `INSERT INTO cms_projects (
+          id, slug, title, category, status_label, year, location, image_base, image_alt,
+          summary, service_slugs_json, objectives_json, services_delivered_json,
+          technologies_json, mockup_json, seo_title, seo_description,
+          status, published_at, updated_by, created_at, updated_at
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
+        [
+          crypto.randomUUID(),
+          p.slug,
+          p.title,
+          p.category,
+          p.statusLabel || 'Concept Showcase',
+          p.year || '',
+          p.location || '',
+          p.imageBase || '',
+          p.imageAlt || '',
+          p.summary || '',
+          JSON.stringify(p.serviceSlugs || []),
+          JSON.stringify(p.objectives || []),
+          JSON.stringify(p.servicesDelivered || []),
+          JSON.stringify(p.technologies || []),
+          JSON.stringify(p.mockup || {}),
+          p.seoTitle || '',
+          p.seoDescription || '',
+          'published',
+          now,
+          'system',
+          now,
+          now,
+        ],
+      );
+    }
+  }
+
+  // 4. Seed initial team members if empty
+  const teamCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_team');
+  if (Number(teamCountRow?.count || 0) === 0) {
+    for (let i = 0; i < TEAM_MEMBERS.length; i++) {
+      const m = TEAM_MEMBERS[i];
+      await db.run(
+        `INSERT INTO cms_team (
+          id, member_index, is_placeholder, name, role, service_slug, service_label,
+          photo, photo_alt, bio, sort_order, updated_by, created_at, updated_at
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        [
+          crypto.randomUUID(),
+          m.index,
+          m.isPlaceholder ? 1 : 0,
+          m.name,
+          m.role,
+          m.serviceSlug || '',
+          m.serviceLabel || '',
+          m.photo || null,
+          m.photoAlt || '',
+          m.bio || '',
+          i + 1,
+          'system',
+          now,
+          now,
+        ],
+      );
+    }
+  }
+
+  // 5. Seed initial services if empty
+  const serviceCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_services');
+  if (Number(serviceCountRow?.count || 0) === 0) {
+    for (const s of SERVICES) {
+      await db.run(
+        `INSERT INTO cms_services (
+          id, number, slug, title, short_title, summary, intro, deliverables_json,
+          process_json, business_value, technologies_json, related_projects_json,
+          related_insights_json, seo_title, seo_description, status, updated_by, created_at, updated_at
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+        [
+          crypto.randomUUID(),
+          s.number,
+          s.slug,
+          s.title,
+          s.shortTitle,
+          s.summary,
+          s.intro,
+          JSON.stringify(s.deliverables || []),
+          JSON.stringify(s.process || []),
+          s.businessValue || '',
+          JSON.stringify(s.technologies || []),
+          JSON.stringify(s.relatedProjects || []),
+          JSON.stringify(s.relatedInsights || []),
+          s.seoTitle || '',
+          s.seoDescription || '',
+          'published',
+          'system',
+          now,
+          now,
+        ],
+      );
+    }
+  }
+
+  // 6. Seed initial media assets if empty
+  const mediaCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_media');
+  if (Number(mediaCountRow?.count || 0) === 0) {
+    const assets = [
+      {
+        title: 'Studio Hero Architecture',
+        url: '/images/hero-studio-1400.webp',
+        altText: 'Monochrome architectural view of the Brand Buddies digital studio',
+        category: 'Hero & Brand',
+        mimeType: 'image/webp',
+      },
+      {
+        title: 'About Studio Editorial',
+        url: '/images/about-editorial-1400.webp',
+        altText: 'Editorial monochrome workspace photography',
+        category: 'Editorial',
+        mimeType: 'image/webp',
+      },
+      {
+        title: 'Kora Dining Case Study',
+        url: '/images/portfolio-restaurant-1400.webp',
+        altText: 'Monochrome editorial photograph of an intimate contemporary dining room',
+        category: 'Portfolio',
+        mimeType: 'image/webp',
+      },
+      {
+        title: 'Maison Velour Case Study',
+        url: '/images/portfolio-salon-1400.webp',
+        altText: 'Monochrome architectural photograph of a serene luxury hair and beauty salon',
+        category: 'Portfolio',
+        mimeType: 'image/webp',
+      },
+      {
+        title: 'Aranya Estates Case Study',
+        url: '/images/portfolio-realestate-1400.webp',
+        altText: 'Black and white architectural photograph of a modern cantilevered concrete villa',
+        category: 'Portfolio',
+        mimeType: 'image/webp',
+      },
+      {
+        title: 'Verve Advisory Case Study',
+        url: '/images/portfolio-business-1400.webp',
+        altText: 'High-contrast monochrome architectural photograph of a modern corporate atrium',
+        category: 'Portfolio',
+        mimeType: 'image/webp',
+      },
+    ];
+    for (const a of assets) {
+      await db.run(
+        `INSERT INTO cms_media (id, title, url, alt_text, category, mime_type, bytes, uploaded_by, created_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        [crypto.randomUUID(), a.title, a.url, a.altText, a.category, a.mimeType, 0, 'system', now, now],
+      );
+    }
+  }
+
+  // 7. Seed SEO config if empty
+  const seoRow = await db.get('SELECT id FROM cms_seo WHERE id = $1', ['global']);
+  if (!seoRow) {
+    await db.run(
+      `INSERT INTO cms_seo (
+        id, default_title, default_description, title_template, og_image,
+        redirects_json, sitemap_config_json, robots_txt, updated_by, updated_at
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [
+        'global',
+        'Brand Buddies — Digital Marketing & Website Development Agency India',
+        'Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO.',
+        '%s | Brand Buddies',
+        '/images/hero-studio-1400.jpg',
+        JSON.stringify([]),
+        JSON.stringify({ includeInsights: true, includeProjects: true, includeServices: true, changeFreq: 'weekly' }),
+        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brand-buddies-six.vercel.app/sitemap.xml\n',
+        'system',
+        now,
+      ],
+    );
+  }
+
+  // 8. Seed Website Settings if empty
+  const settingsRow = await db.get('SELECT id FROM cms_settings WHERE id = $1', ['global']);
+  if (!settingsRow) {
+    await db.run(
+      `INSERT INTO cms_settings (
+        id, brand_name, tagline, headline, location, email, phone_display,
+        whatsapp_number, instagram_url, linkedin_url, ga_measurement_id, gsc_verification,
+        integrations_json, updated_by, updated_at
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [
+        'global',
+        'Brand Buddies',
+        'Build. Grow. Get Noticed.',
+        'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.',
+        'India',
+        'hello.brandbuddies@gmail.com',
+        process.env.VITE_PHONE_DISPLAY || '',
+        process.env.VITE_WHATSAPP_NUMBER || '',
+        process.env.VITE_INSTAGRAM_URL || '',
+        process.env.VITE_LINKEDIN_URL || '',
+        process.env.VITE_GA_MEASUREMENT_ID || '',
+        process.env.VITE_GSC_VERIFICATION || '',
+        JSON.stringify({ contactWebhookConfigured: Boolean(process.env.CONTACT_WEBHOOK_URL), resendConfigured: Boolean(process.env.RESEND_API_KEY) }),
+        'system',
+        now,
+      ],
+    );
+  }
+}

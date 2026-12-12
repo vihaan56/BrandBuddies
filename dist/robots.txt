@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
-# Update Sitemap URL once your production domain is configured
-# Sitemap: https://your-domain.com/sitemap.xml
+Sitemap: https://brand-buddies-six.vercel.app/sitemap.xml

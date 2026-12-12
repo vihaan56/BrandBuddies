@@ -1,0 +1,65 @@
+import { getDatabase } from './db/index.js';
+import { HttpError, sendJson, verifyCsrf } from './middleware/http.js';
+import { handleAuthRoutes } from './routes/auth.js';
+import { handleCmsRoutes, handlePublicContentRoute } from './routes/cms.js';
+import { handleSecurityRoutes } from './routes/security.js';
+import { handleUserAndRoleRoutes } from './routes/users.js';
+
+function resolveApiPath(req) {
+  const rawUrl = req.url || '/';
+  const url = new URL(rawUrl, 'http://localhost');
+  const rewritten = req.query?.__route || url.searchParams.get('__route');
+  if (rewritten) {
+    return `/api/${String(rewritten).replace(/^\/+/, '')}`;
+  }
+  return url.pathname;
+}
+
+export async function dispatchApiRequest(req, res, customDb = null) {
+  try {
+    verifyCsrf(req);
+    const db = customDb || (await getDatabase());
+    const apiPath = resolveApiPath(req);
+
+    if (apiPath === '/api/public/content' && (req.method || 'GET').toUpperCase() === 'GET') {
+      const result = await handlePublicContentRoute(db);
+      return sendJson(res, result.status, result.body);
+    }
+
+    if (apiPath.startsWith('/api/auth/')) {
+      const sub = apiPath.slice('/api/auth'.length);
+      const result = await handleAuthRoutes(req, res, db, sub);
+      if (result) return sendJson(res, result.status, result.body);
+    }
+
+    if (apiPath.startsWith('/api/admin/')) {
+      const sub = apiPath.slice('/api/admin'.length);
+
+      const userResult = await handleUserAndRoleRoutes(req, res, db, sub);
+      if (userResult) return sendJson(res, userResult.status, userResult.body);
+
+      const secResult = await handleSecurityRoutes(req, res, db, sub);
+      if (secResult) return sendJson(res, secResult.status, secResult.body);
+
+      const cmsResult = await handleCmsRoutes(req, res, db, sub);
+      if (cmsResult) return sendJson(res, cmsResult.status, cmsResult.body);
+    }
+
+    return sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'API route not found.' });
+  } catch (err) {
+    if (err instanceof HttpError) {
+      return sendJson(res, err.status, {
+        ok: false,
+        code: err.code,
+        error: err.message,
+        ...err.extra,
+      });
+    }
+    console.error('[RBAC API Error]', err?.message || err);
+    return sendJson(res, 500, {
+      ok: false,
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'An unexpected server error occurred.',
+    });
+  }
+}
