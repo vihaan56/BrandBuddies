@@ -1,10 +1,10 @@
+import { usePublicContent } from '../PublicContent';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import BrandLogo from './BrandLogo';
-import { SITE_CONFIG } from '../config/site';
 
-const NAV_LINKS = [
+const links = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
@@ -13,6 +13,11 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
+  const { identity, SITE_CONFIG } = usePublicContent();
+  const NAV_LINKS = links.map((item) => ({
+    ...item,
+    label: identity[item.label.toLowerCase() + 'Link'],
+  }));
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
@@ -36,6 +41,18 @@ export default function Navbar() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = () => {
+      if (desktop.matches && dialogRef.current?.open) {
+        dialogRef.current.close();
+        setDrawerOpen(false);
+      }
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   const openDrawer = () => {
     const dialog = dialogRef.current;
@@ -70,21 +87,21 @@ export default function Navbar() {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[68px] sm:h-20 max-w-[1380px] items-center justify-between px-5 sm:px-8 lg:px-12">
         {/* Official BB Monogram on the left */}
         <Link
           to="/"
           aria-label="Brand Buddies — Home"
-          className="inline-flex min-h-[44px] items-center gap-3 py-1"
+          className="inline-flex min-h-[44px] items-center gap-2 py-1 sm:gap-3"
         >
-          <BrandLogo variant="dark" className="h-7 w-auto sm:h-8" alt="Brand Buddies BB monogram" />
-          <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-[#080808] sm:inline-block">
+          <BrandLogo variant="dark" className="h-6 w-auto sm:h-8" alt="Brand Buddies BB monogram" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#080808] sm:text-[11px] sm:tracking-[0.22em]">
             {SITE_CONFIG.brandName}
           </span>
         </Link>
 
         {/* Desktop inline navigation */}
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-10">
+        <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex lg:gap-10">
           <ul className="flex items-center gap-7 lg:gap-9">
             {NAV_LINKS.map((item) => (
               <li key={item.to}>
@@ -107,7 +124,7 @@ export default function Navbar() {
             to="/contact"
             className="group inline-flex min-h-[44px] items-center gap-2 border border-[#080808] bg-[#080808] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors duration-300 hover:bg-[#FFFFFF] hover:text-[#080808]"
           >
-            <span>Contact</span>
+            <span>{identity.contactLink}</span>
             <ArrowUpRight
               aria-hidden="true"
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
@@ -123,7 +140,7 @@ export default function Navbar() {
           aria-expanded={drawerOpen}
           aria-controls="mobile-nav-dialog"
           aria-label="Open navigation menu"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border border-[#E5E5E5] bg-[#FFFFFF] px-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808] md:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border border-[#E5E5E5] bg-[#FFFFFF] px-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808] lg:hidden"
         >
           <span>Menu</span>
           <Menu aria-hidden="true" className="h-4 w-4" />
@@ -142,9 +159,9 @@ export default function Navbar() {
         onClick={(e) => {
           if (e.target === dialogRef.current) closeDrawer();
         }}
-        className="m-0 h-dvh max-h-dvh w-full max-w-full border-0 bg-[#080808] p-0 text-[#FFFFFF] backdrop:bg-[#080808]/60 md:hidden"
+        className="m-0 h-dvh max-h-dvh w-full max-w-full border-0 bg-[#080808] p-0 text-[#FFFFFF] backdrop:bg-[#080808]/60 lg:hidden"
       >
-        <div className="flex h-full flex-col justify-between px-6 py-6 sm:px-10">
+        <div className="flex min-h-full flex-col justify-between px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-6">
           <div className="flex items-center justify-between border-b border-[#FFFFFF]/15 pb-5">
             <Link
               to="/"
@@ -168,16 +185,16 @@ export default function Navbar() {
             </button>
           </div>
 
-          <nav aria-label="Mobile primary" className="my-auto py-8">
-            <ul className="space-y-4">
+          <nav aria-label="Mobile primary" className="my-auto py-5 sm:py-8">
+            <ul className="space-y-1 sm:space-y-3">
               {NAV_LINKS.map((item, idx) => (
-                <li key={item.to} className="border-b border-[#FFFFFF]/10 pb-3">
+                <li key={item.to} className="border-b border-[#FFFFFF]/15">
                   <NavLink
                     to={item.to}
                     end={item.to === '/'}
                     onClick={closeDrawer}
                     className={({ isActive }) =>
-                      `flex items-baseline justify-between py-1 font-editorial text-3xl tracking-tight transition-colors ${
+                      `flex min-h-12 items-center justify-between py-2 font-editorial text-[clamp(1.5rem,4dvh,2rem)] tracking-tight transition-colors ${
                         isActive ? 'text-[#FFFFFF]' : 'text-[#FFFFFF]/65 hover:text-[#FFFFFF]'
                       }`
                     }
@@ -195,7 +212,7 @@ export default function Navbar() {
                   onClick={closeDrawer}
                   className="inline-flex min-h-[52px] w-full items-center justify-between bg-[#FFFFFF] px-6 py-4 text-xs font-medium uppercase tracking-[0.18em] text-[#080808]"
                 >
-                  <span>Start a Project</span>
+                  <span>{identity.ctaLabel}</span>
                   <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
               </li>
@@ -206,7 +223,7 @@ export default function Navbar() {
             <p className="uppercase tracking-[0.18em] text-[#FFFFFF]/45">{SITE_CONFIG.tagline}</p>
             <a
               href={`mailto:${SITE_CONFIG.email}`}
-              className="mt-2 inline-block text-sm text-[#FFFFFF] underline-offset-4 hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center text-sm text-[#FFFFFF] underline-offset-4 hover:underline"
             >
               {SITE_CONFIG.email}
             </a>

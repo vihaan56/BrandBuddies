@@ -1,6 +1,6 @@
-// Vercel Serverless Function: POST /api/contact
-// Requires RESEND_API_KEY or CONTACT_WEBHOOK_URL in environment variables.
-// Returns 503 with { configured: false } when no delivery backend is configured.
+import { getDatabase } from '../server/db/index.js';
+import { addEnquiry } from '../server/routes/studio.js';
+import { offers } from '../shared/studio.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -47,9 +47,28 @@ export default async function handler(req, res) {
   const phone = sanitize(body.phone, 40);
   const service = sanitize(body.service, 100);
   const budget = sanitize(body.budget, 80);
-  const description = sanitize(body.description, 3000);
+  const site = sanitize(body.site, 350);
+  if (service === offers.audit && !/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(site)) {
+    return res
+      .status(422)
+      .json({ ok: false, error: 'Include a website address beginning with https:// for the audit.' });
+  }
+  const slot = service === offers.consultation ? sanitize(body.slot, 32) : '';
+  const description = [
+    site && 'Website ' + site,
+    slot && 'Consultation (UTC) ' + slot,
+    sanitize(body.description, 3000) || (Object.values(offers).includes(service) ? service : ''),
+  ]
+    .filter(Boolean)
+    .join('\n');
 
-  if (!fullName || !email || !EMAIL_REGEX.test(email) || !service || !description || description.length < 15) {
+  if (
+    !fullName ||
+    !email ||
+    !EMAIL_REGEX.test(email) ||
+    !service ||
+    (!Object.values(offers).includes(service) && description.length < 15)
+  ) {
     return res.status(422).json({
       ok: false,
       error: 'Please complete all required fields with a valid email and project description.',
@@ -61,19 +80,44 @@ export default async function handler(req, res) {
   const toEmail = process.env.CONTACT_TO_EMAIL || 'hello.brandbuddies@gmail.com';
   const fromEmail = process.env.CONTACT_FROM_EMAIL || 'Brand Buddies <onboarding@resend.dev>';
 
-  if (!resendKey && !webhookUrl) {
-    return res.status(503).json({
-      ok: false,
-      configured: false,
-      error:
-        'Enquiry delivery backend is not configured yet. Please set RESEND_API_KEY or CONTACT_WEBHOOK_URL in your Vercel environment variables, or email hello.brandbuddies@gmail.com directly.',
-    });
+  let saved = false;
+  try {
+    await addEnquiry(
+      await getDatabase(),
+      { fullName, businessName, email, phone, service, budget, description },
+      slot
+    );
+    saved = true;
+  } catch (error) {
+    if (slot || (!resendKey && !webhookUrl)) {
+      return res
+        .status(error.status === 409 ? 409 : 503)
+        .json({
+          ok: false,
+          error:
+            error.status === 409
+              ? error.message
+              : 'Unable to save your request. Please contact us by email.',
+        });
+    }
   }
-
+  const received = () =>
+    res
+      .status(200)
+      .json({
+        ok: true,
+        message: slot
+          ? 'Consultation reserved for ' +
+            new Date(slot).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) +
+            ' IST. We’ll follow up with meeting details.'
+          : 'Thank you. We received your request and will follow up by email.',
+      });
+  if (!resendKey && !webhookUrl) return received();
   try {
     if (resendKey) {
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
+        signal: AbortSignal.timeout(5000),
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
@@ -97,17 +141,11 @@ export default async function handler(req, res) {
         }),
       });
 
-      if (!response.ok) {
-        const errPayload = await response.text();
-        return res.status(502).json({
-          ok: false,
-          error: `Email delivery provider returned an error (${response.status}).`,
-          detail: errPayload.slice(0, 200),
-        });
-      }
+      if (!response.ok) throw new Error('Notification failed');
     } else if (webhookUrl) {
       const response = await fetch(webhookUrl, {
         method: 'POST',
+        signal: AbortSignal.timeout(5000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           source: 'brand-buddies-contact',
@@ -122,22 +160,12 @@ export default async function handler(req, res) {
         }),
       });
 
-      if (!response.ok) {
-        return res.status(502).json({
-          ok: false,
-          error: `Configured webhook rejected the enquiry (${response.status}).`,
-        });
-      }
+      if (!response.ok) throw new Error('Notification failed');
     }
 
-    return res.status(200).json({
-      ok: true,
-      message: 'Your project enquiry has been delivered to Brand Buddies. We will respond within two business days.',
-    });
+    return received();
   } catch {
-    return res.status(500).json({
-      ok: false,
-      error: 'Unable to reach the configured email delivery service. Please email hello.brandbuddies@gmail.com directly.',
-    });
+    if (saved) return received();
+    return res.status(503).json({ ok: false, error: 'Please email your request directly.' });
   }
 }

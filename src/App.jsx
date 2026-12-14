@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { PublicContentProvider } from './PublicContent';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 
@@ -51,7 +52,7 @@ export default function App() {
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/admin/*" element={<AdminRoutes />} />
-            <Route path="*" element={<PublicLayoutRoutes />} />
+            <Route path="*" element={<PublicContentProvider loading={<PageFallback />}><PublicLayoutRoutes /></PublicContentProvider>} />
           </Routes>
         </Suspense>
       </BrowserRouter>

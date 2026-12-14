@@ -12,11 +12,12 @@ export default function ArrowButton({
   disabled = false,
 }) {
   const base =
-    'group inline-flex min-h-[48px] items-center justify-center gap-3 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3';
+    'group inline-flex min-h-[48px] max-w-full items-center justify-center gap-2 px-4 py-3.5 text-center text-[11px] font-semibold uppercase tracking-[0.12em] sm:gap-3 sm:px-6 sm:text-xs sm:font-medium sm:tracking-[0.16em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3';
 
   const variants = {
     primary: 'bg-[#080808] text-[#FFFFFF] hover:bg-[#222222] border border-[#080808]',
-    secondary: 'bg-transparent text-[#080808] border border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]',
+    secondary:
+      'bg-transparent text-[#080808] border border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]',
     light: 'bg-[#FFFFFF] text-[#080808] border border-[#FFFFFF] hover:bg-[#F5F4F0]',
     'light-outline':
       'bg-transparent text-[#FFFFFF] border border-[#FFFFFF]/40 hover:border-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#080808]',

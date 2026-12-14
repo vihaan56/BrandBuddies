@@ -1,3 +1,5 @@
+import CategoryFilter from '../components/CategoryFilter';
+import { usePublicContent } from '../PublicContent';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -5,9 +7,6 @@ import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ArrowButton from '../components/ArrowButton';
 import FinalCta from '../components/FinalCta';
-import { INSIGHTS, getInsightBySlug } from '../data/insights';
-import { getServiceBySlug, SERVICES } from '../data/services';
-import { getProjectBySlug } from '../data/projects';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
@@ -15,11 +14,22 @@ import {
   composeGraphSchema,
 } from '../utils/seoSchema';
 
-const CATEGORIES = ['All', 'Website Development', 'SEO', 'Branding', 'Digital Marketing'];
-
 export default function InsightsPage() {
+  const {
+    studio,
+    identity,
+    INSIGHTS,
+    getInsightBySlug,
+    getServiceBySlug,
+    SERVICES,
+    getProjectBySlug,
+    SITE_CONFIG,
+    CATEGORIES,
+  } = usePublicContent();
+  const copy = studio.copyInsights;
   const { slug } = useParams();
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [categoryChoice, setSelectedCategory] = useState('All');
+  const selectedCategory = CATEGORIES.includes(categoryChoice) ? categoryChoice : 'All';
 
   if (slug) {
     const article = getInsightBySlug(slug);
@@ -32,10 +42,10 @@ export default function InsightsPage() {
             path={`/insights/${slug}`}
             noIndex
           />
-          <h1 className="font-editorial text-4xl text-[#080808]">Article Not Found</h1>
+          <h1 className="font-editorial text-4xl text-[#080808]">{copy.articleNotFound}</h1>
           <div className="mt-8">
             <ArrowButton to="/insights" variant="primary">
-              Back to Insights
+              {copy.backToInsights}
             </ArrowButton>
           </div>
         </section>
@@ -49,23 +59,20 @@ export default function InsightsPage() {
     ];
 
     const relatedService = getServiceBySlug(article.relatedServiceSlug);
-    const relatedProjects = (article.relatedProjectSlugs || [])
-      .map(getProjectBySlug)
-      .filter(Boolean);
+    const relatedProjects = (article.relatedProjectSlugs || []).map(getProjectBySlug).filter(Boolean);
     const relatedArticles = INSIGHTS.filter((item) => item.slug !== article.slug).slice(0, 2);
 
     const articleStructuredData = composeGraphSchema(
-      buildOrganizationSchema(),
-      buildArticleSchema(article),
+      buildOrganizationSchema(SITE_CONFIG),
+      buildArticleSchema(article, SITE_CONFIG),
       buildBreadcrumbSchema(breadcrumbItems)
     );
 
     return (
       <div>
         <SeoHead
-          title={`${article.seoTitle} | Brand Buddies`}
-          rawTitle
-          description={article.seoDescription}
+          title={article.seoTitle || article.title}
+          description={article.seoDescription || article.excerpt}
           path={`/insights/${article.slug}`}
           type="article"
           structuredData={articleStructuredData}
@@ -80,7 +87,7 @@ export default function InsightsPage() {
               className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#595959] transition-colors hover:text-[#080808]"
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              <span>All Insights</span>
+              <span>{copy.allInsights}</span>
             </Link>
 
             <div className="mt-8 border-b border-[#E5E5E5] pb-10">
@@ -105,61 +112,62 @@ export default function InsightsPage() {
             </div>
 
             {/* Contextual Service & Case Study Links */}
-            <section
-              aria-labelledby="article-related-heading"
-              className="mt-14 border-t border-[#E5E5E5] pt-10"
-            >
-              <h2
-                id="article-related-heading"
-                className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]"
+            {(relatedService || relatedProjects.length > 0) && (
+              <section
+                aria-labelledby="article-related-heading"
+                className="mt-14 border-t border-[#E5E5E5] pt-10"
               >
-                Related Services &amp; Case Studies
-              </h2>
+                <h2
+                  id="article-related-heading"
+                  className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]"
+                >
+                  {copy.relatedServicesCaseStudies}
+                </h2>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {relatedService && (
-                  <Link
-                    to={`/services/${relatedService.slug}`}
-                    className="group flex flex-col justify-between border border-[#E5E5E5] bg-[#F5F4F0] p-6 transition-colors hover:border-[#080808]"
-                  >
-                    <div>
-                      <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                        Related Service
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {relatedService && (
+                    <Link
+                      to={`/services/${relatedService.slug}`}
+                      className="group flex flex-col justify-between border border-[#E5E5E5] bg-[#F5F4F0] p-6 transition-colors hover:border-[#080808]"
+                    >
+                      <div>
+                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                          {copy.relatedService}
+                        </span>
+                        <h3 className="mt-2 font-editorial text-2xl text-[#080808]">
+                          {relatedService.title}
+                        </h3>
+                        <p className="mt-2 text-sm text-[#595959]">{relatedService.summary}</p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
+                        <span>Explore {relatedService.shortTitle}</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                       </span>
-                      <h3 className="mt-2 font-editorial text-2xl text-[#080808]">
-                        {relatedService.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-[#595959]">{relatedService.summary}</p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
-                      <span>Explore {relatedService.shortTitle}</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                )}
+                    </Link>
+                  )}
 
-                {relatedProjects[0] && (
-                  <Link
-                    to={`/work/${relatedProjects[0].slug}`}
-                    className="group flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-6 transition-colors hover:border-[#080808]"
-                  >
-                    <div>
-                      <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                        Concept Case Study
+                  {relatedProjects.map((project) => (
+                    <Link
+                      key={project.slug}
+                      to={`/work/${project.slug}`}
+                      className="group flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-6 transition-colors hover:border-[#080808]"
+                    >
+                      <div>
+                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                          {project.statusLabel || copy.conceptCaseStudy}
+                        </span>
+                        <h3 className="mt-2 font-editorial text-2xl text-[#080808]">{project.title}</h3>
+                        <p className="mt-2 text-sm text-[#595959]">{project.summary}</p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
+                        <span>View {project.title} Case Study</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                       </span>
-                      <h3 className="mt-2 font-editorial text-2xl text-[#080808]">
-                        {relatedProjects[0].title}
-                      </h3>
-                      <p className="mt-2 text-sm text-[#595959]">{relatedProjects[0].summary}</p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
-                      <span>View {relatedProjects[0].title} Case Study</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                )}
-              </div>
-            </section>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Related Articles */}
             <section
@@ -168,7 +176,7 @@ export default function InsightsPage() {
             >
               <div className="flex items-center justify-between">
                 <h2 id="more-insights-heading" className="font-editorial text-2xl text-[#080808]">
-                  Continue Reading
+                  {copy.continueReading}
                 </h2>
                 <Link
                   to="/insights"
@@ -198,10 +206,10 @@ export default function InsightsPage() {
             <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E5E5] pt-10">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                  Need tailored guidance?
+                  {copy.needTailoredGuidance}
                 </p>
                 <p className="mt-1 font-editorial text-2xl text-[#080808]">
-                  Discuss your website or marketing roadmap with us.
+                  {copy.discussYourWebsiteOrMarketing}
                 </p>
               </div>
               <ArrowButton
@@ -212,7 +220,7 @@ export default function InsightsPage() {
                 }
                 variant="primary"
               >
-                Start a Project
+                {copy.startAProject}
               </ArrowButton>
             </div>
           </div>
@@ -234,63 +242,44 @@ export default function InsightsPage() {
   ];
 
   const insightsOverviewLd = composeGraphSchema(
-    buildOrganizationSchema(),
+    buildOrganizationSchema(SITE_CONFIG),
     buildBreadcrumbSchema(overviewBreadcrumbs)
   );
 
   return (
     <div>
       <SeoHead
-        title="Insights on SEO, Web Design & Digital Growth | Brand Buddies"
+        title={copy.metaTitle}
         rawTitle
-        description="Read practical articles from Brand Buddies on business website development, technical SEO foundations, branding systems, and digital marketing strategy."
+        description={copy.metaDescription}
         path="/insights"
         structuredData={insightsOverviewLd}
       />
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-16 pt-14 sm:pb-20 sm:pt-20">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-9 pt-4 sm:pb-20 sm:pt-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <Breadcrumbs items={overviewBreadcrumbs} />
 
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-            Insights &amp; Perspectives
+            {copy.insightsPerspectives}
           </p>
-          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
-            Insights on Web Design, SEO &amp; Digital Brand Growth.
+          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+            {copy.insightsOnWebDesignSeo}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
-            Practical essays on custom website development, search engine optimization, and
-            campaign strategy for startups and growing businesses in India.
+            {copy.practicalEssaysOnCustomWebsite}
           </p>
 
-          <div
-            className="mt-10 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filter insights by topic"
-          >
-            {CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  aria-pressed={active}
-                  className={`min-h-[44px] border px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
-                    active
-                      ? 'border-[#080808] bg-[#080808] text-[#FFFFFF]'
-                      : 'border-[#E5E5E5] bg-[#FFFFFF] text-[#080808] hover:border-[#080808]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+          <CategoryFilter
+            label="Filter insights by topic"
+            categories={CATEGORIES}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+          />
         </div>
       </section>
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-16 sm:py-24">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="divide-y divide-[#E5E5E5] border-b border-t border-[#E5E5E5]">
             {filtered.map((article) => (
@@ -319,7 +308,7 @@ export default function InsightsPage() {
 
                   <div className="flex lg:col-span-2 lg:justify-end">
                     <span className="inline-flex min-h-[44px] items-center gap-2 border border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors group-hover:border-[#080808] group-hover:bg-[#080808] group-hover:text-[#FFFFFF]">
-                      <span>Read Essay</span>
+                      <span>{copy.readEssay}</span>
                       <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                     </span>
                   </div>
@@ -336,17 +325,17 @@ export default function InsightsPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                From Strategy to Execution
+                {copy.fromStrategyToExecution}
               </p>
               <h2 className="mt-2 font-editorial text-2xl text-[#080808] sm:text-3xl">
-                Explore Our Services &amp; Concept Work
+                {copy.exploreOurServicesConceptWork}
               </h2>
             </div>
             <Link
               to="/work"
               className="bb-link-underline inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]"
             >
-              <span>View Portfolio</span>
+              <span>{copy.viewPortfolio}</span>
               <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </Link>
           </div>

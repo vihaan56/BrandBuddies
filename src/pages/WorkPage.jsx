@@ -1,3 +1,5 @@
+import CategoryFilter from '../components/CategoryFilter';
+import { usePublicContent } from '../PublicContent';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -6,16 +8,13 @@ import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ProjectCard from '../components/ProjectCard';
 import FinalCta from '../components/FinalCta';
-import { PROJECT_CATEGORIES, PROJECTS } from '../data/projects';
-import { SERVICES } from '../data/services';
-import {
-  buildBreadcrumbSchema,
-  buildOrganizationSchema,
-  composeGraphSchema,
-} from '../utils/seoSchema';
+import { buildBreadcrumbSchema, buildOrganizationSchema, composeGraphSchema } from '../utils/seoSchema';
 
 export default function WorkPage() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const { studio, identity, PROJECT_CATEGORIES, PROJECTS, SERVICES, SITE_CONFIG } = usePublicContent();
+  const copy = studio.copyWork;
+  const [categoryChoice, setSelectedCategory] = useState('All');
+  const selectedCategory = PROJECT_CATEGORIES.includes(categoryChoice) ? categoryChoice : 'All';
 
   const filteredProjects =
     selectedCategory === 'All'
@@ -28,65 +27,44 @@ export default function WorkPage() {
   ];
 
   const workStructuredData = composeGraphSchema(
-    buildOrganizationSchema(),
+    buildOrganizationSchema(SITE_CONFIG),
     buildBreadcrumbSchema(breadcrumbItems)
   );
 
   return (
     <div>
       <SeoHead
-        title="Portfolio & Case Studies | Website Design Services — Brand Buddies"
+        title={copy.metaTitle}
         rawTitle
-        description="Explore Brand Buddies website design portfolio and concept case studies across restaurant, beauty salon, real estate, and corporate business websites."
+        description={copy.metaDescription}
         path="/work"
         structuredData={workStructuredData}
       />
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-16 pt-14 sm:pb-20 sm:pt-20">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-9 pt-4 sm:pb-20 sm:pt-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <Breadcrumbs items={breadcrumbItems} />
 
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-            Portfolio &amp; Case Studies
+            {copy.portfolioCaseStudies}
           </p>
-          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
-            Selected Website Design &amp; Digital Case Studies.
+          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+            {copy.selectedWebsiteDesignDigitalCase}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
-            Each showcase below is a clearly labelled demonstration concept illustrating how
-            Brand Buddies approaches business website development, editorial hierarchy, and local
-            search structure before client engagements go live.
+            {copy.exploreOurApproachToWebsite}
           </p>
 
-          {/* Accessible Category Filter Buttons */}
-          <div
-            className="mt-10 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filter portfolio by category"
-          >
-            {PROJECT_CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  aria-pressed={active}
-                  className={`relative min-h-[44px] border px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
-                    active
-                      ? 'border-[#080808] bg-[#080808] text-[#FFFFFF]'
-                      : 'border-[#E5E5E5] bg-[#FFFFFF] text-[#080808] hover:border-[#080808]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+          <CategoryFilter
+            label="Filter portfolio by category"
+            categories={PROJECT_CATEGORIES}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+          />
         </div>
       </section>
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-16 sm:py-24">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <motion.div
             layout
@@ -108,22 +86,22 @@ export default function WorkPage() {
       </section>
 
       {/* Internal Links to Core Services */}
-      <section className="bg-[#FFFFFF] py-16 sm:py-20">
+      <section className="bg-[#FFFFFF] py-12 sm:py-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-4 border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-end">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                Capabilities Behind Every Build
+                {copy.capabilitiesBehindEveryBuild}
               </p>
               <h2 className="mt-3 font-editorial text-2xl tracking-editorial text-[#080808] sm:text-4xl">
-                Services Powering Our Portfolio Work.
+                {copy.servicesPoweringOurPortfolioWork}
               </h2>
             </div>
             <Link
               to="/services"
               className="bb-link-underline inline-flex min-h-[40px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]"
             >
-              <span>Explore All Services</span>
+              <span>{copy.exploreAllServices}</span>
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>

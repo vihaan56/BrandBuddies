@@ -1,3 +1,5 @@
+import { RelatedContent, PreviewFields } from '../components/RelatedContent';
+import { MediaPicker, prepareImage } from '../components/MediaPicker';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { apiRequest } from '../api';
@@ -19,6 +21,18 @@ function ModuleHeader({ eyebrow, title, subtitle, action }) {
   );
 }
 
+const linesToArray = (text) =>
+  String(text || '')
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const csvToArray = (text) =>
+  String(text || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 /* ===========================
    A. BLOGS MANAGEMENT
 =========================== */
@@ -28,7 +42,10 @@ export function BlogsAdminPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({
     title: '',
+    slug: '',
     category: 'Website Development',
+    readTime: '4 min read',
+    publishedLabel: 'Studio Essay',
     excerpt: '',
     body: '',
     seoTitle: '',
@@ -56,7 +73,10 @@ export function BlogsAdminPage() {
     setEditing('new');
     setForm({
       title: '',
+      slug: '',
       category: 'Website Development',
+      readTime: '4 min read',
+      publishedLabel: 'Studio Essay',
       excerpt: '',
       body: '',
       seoTitle: '',
@@ -71,7 +91,13 @@ export function BlogsAdminPage() {
     setEditing(b.id);
     setForm({
       title: b.title,
+      relatedServiceSlug: b.relatedServiceSlug,
+      relatedProjectSlugs: b.relatedProjectSlugs,
+
+      slug: b.slug,
       category: b.category,
+      readTime: b.readTime || '4 min read',
+      publishedLabel: b.publishedLabel || 'Studio Essay',
       excerpt: b.excerpt,
       body: Array.isArray(b.body) ? b.body.join('\n\n') : '',
       seoTitle: b.seoTitle || '',
@@ -88,20 +114,31 @@ export function BlogsAdminPage() {
     setMsg('');
     const payload = {
       title: form.title,
+      ...(editing === 'new' && form.slug ? { slug: form.slug } : {}),
       category: form.category,
+      readTime: form.readTime,
+      publishedLabel: form.publishedLabel,
       excerpt: form.excerpt,
       body: form.body,
+      relatedServiceSlug: form.relatedServiceSlug,
+      relatedProjectSlugs: form.relatedProjectSlugs,
+
       ...(can('blog.manage_seo')
         ? { seoTitle: form.seoTitle, seoDescription: form.seoDescription }
         : {}),
+      ...(editing === 'new' && can('blog.publish') ? { status: form.status } : {}),
     };
     try {
       if (editing === 'new') {
         await apiRequest('/api/admin/blogs', { method: 'POST', body: payload });
-        setMsg('Blog draft created.');
+        setMsg(
+          form.status === 'published'
+            ? 'Blog created and published to the live website.'
+            : 'Blog draft saved.',
+        );
       } else {
         await apiRequest(`/api/admin/blogs/${editing}`, { method: 'PATCH', body: payload });
-        setMsg('Blog updated.');
+        setMsg('Blog updated and synced.');
       }
       setEditing(null);
       await load();
@@ -115,7 +152,7 @@ export function BlogsAdminPage() {
     try {
       const op = b.status === 'published' ? 'unpublish' : 'publish';
       await apiRequest(`/api/admin/blogs/${b.id}/${op}`, { method: 'POST', body: {} });
-      setMsg(`Blog ${op === 'publish' ? 'published' : 'unpublished'}.`);
+      setMsg(`Blog ${op === 'publish' ? 'published to live site' : 'unpublished (reverted to draft)'}.`);
       await load();
     } catch (e) {
       setErr(e.message);
@@ -174,6 +211,19 @@ export function BlogsAdminPage() {
               />
             </div>
             <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+                URL Slug {editing === 'new' ? '(optional)' : '(locked)'}
+              </label>
+              <input
+                type="text"
+                disabled={editing !== 'new'}
+                placeholder="auto-generated-from-title"
+                value={form.slug}
+                onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm disabled:bg-[#F5F4F0]"
+              />
+            </div>
+            <div>
               <label className="block text-xs font-medium uppercase tracking-[0.14em]">Category</label>
               <input
                 type="text"
@@ -182,7 +232,28 @@ export function BlogsAdminPage() {
                 className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
               />
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium uppercase tracking-[0.14em]">Label</label>
+                <input
+                  type="text"
+                  value={form.publishedLabel}
+                  onChange={(e) => setForm((f) => ({ ...f, publishedLabel: e.target.value }))}
+                  className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium uppercase tracking-[0.14em]">Read Time</label>
+                <input
+                  type="text"
+                  value={form.readTime}
+                  onChange={(e) => setForm((f) => ({ ...f, readTime: e.target.value }))}
+                  className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
           </div>
+
           <div>
             <label className="block text-xs font-medium uppercase tracking-[0.14em]">Excerpt</label>
             <textarea
@@ -193,7 +264,9 @@ export function BlogsAdminPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Body Paragraphs</label>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+              Body Paragraphs (separate paragraphs with a blank line)
+            </label>
             <textarea
               rows={5}
               value={form.body}
@@ -223,6 +296,20 @@ export function BlogsAdminPage() {
               </div>
             </div>
           )}
+          <RelatedContent form={form} setForm={setForm} groups={{'relatedServiceSlug': 'services', 'relatedProjectSlugs': 'projects'}}/>
+          {editing === 'new' && can('blog.publish') && (
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Initial Status</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                className="mt-1 border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-sm"
+              >
+                <option value="draft">Draft (hidden from public site)</option>
+                <option value="published">Published (live immediately)</option>
+              </select>
+            </div>
+          )}
           <div className="flex gap-3">
             <button type="submit" className="bg-[#080808] px-5 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]">
               Save
@@ -242,7 +329,7 @@ export function BlogsAdminPage() {
                 <span className="border border-[#080808] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
                   {b.status}
                 </span>
-                <span className="text-xs text-[#595959]">{b.category}</span>
+                <span className="text-xs text-[#595959]">{b.category} &middot; /insights/{b.slug}</span>
               </div>
               <h2 className="mt-2 font-editorial text-xl">{b.title}</h2>
               <p className="mt-1 text-xs text-[#595959] line-clamp-2">{b.excerpt}</p>
@@ -303,10 +390,20 @@ export function ProjectsAdminPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({
     title: '',
+    slug: '',
     category: 'Business Websites',
+    statusLabel: 'Concept Showcase',
     summary: '',
     location: 'India',
     year: '2026',
+    imageBase: '/images/portfolio-business',
+    imageAlt: '',
+    objectivesText: '',
+    servicesDeliveredText: '',
+    technologiesText: '',
+    seoTitle: '',
+    seoDescription: '',
+    status: 'draft',
   });
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -328,13 +425,38 @@ export function ProjectsAdminPage() {
   const save = async (e) => {
     e.preventDefault();
     setErr('');
+    setMsg('');
+    const payload = {
+      title: form.title,
+      ...(editing === 'new' && form.slug ? { slug: form.slug } : {}),
+      category: form.category,
+      statusLabel: form.statusLabel,
+      summary: form.summary,
+      location: form.location,
+      year: form.year,
+      imageBase: form.imageBase,
+      mockup: form.mockup,
+      serviceSlugs: form.serviceSlugs,
+
+      imageAlt: form.imageAlt || form.title,
+      objectives: linesToArray(form.objectivesText),
+      servicesDelivered: linesToArray(form.servicesDeliveredText),
+      technologies: csvToArray(form.technologiesText),
+      seoTitle: form.seoTitle,
+      seoDescription: form.seoDescription,
+      ...(editing === 'new' && can('projects.publish') ? { status: form.status } : {}),
+    };
     try {
       if (editing === 'new') {
-        await apiRequest('/api/admin/projects', { method: 'POST', body: form });
-        setMsg('Project draft created.');
+        await apiRequest('/api/admin/projects', { method: 'POST', body: payload });
+        setMsg(
+          form.status === 'published'
+            ? 'Project created and published to the live website.'
+            : 'Project draft created.',
+        );
       } else {
-        await apiRequest(`/api/admin/projects/${editing}`, { method: 'PATCH', body: form });
-        setMsg('Project updated.');
+        await apiRequest(`/api/admin/projects/${editing}`, { method: 'PATCH', body: payload });
+        setMsg('Project updated and synced.');
       }
       setEditing(null);
       await load();
@@ -366,7 +488,23 @@ export function ProjectsAdminPage() {
               type="button"
               onClick={() => {
                 setEditing('new');
-                setForm({ title: '', category: 'Business Websites', summary: '', location: 'India', year: '2026' });
+                setForm({
+                  title: '',
+                  slug: '',
+                  category: 'Business Websites',
+                  statusLabel: 'Concept Showcase',
+                  summary: '',
+                  location: 'India',
+                  year: '2026',
+                  imageBase: '/images/portfolio-business',
+                  imageAlt: '',
+                  objectivesText: '',
+                  servicesDeliveredText: '',
+                  technologiesText: 'React, Tailwind CSS',
+                  seoTitle: '',
+                  seoDescription: '',
+                  status: 'draft',
+                });
               }}
               className="inline-flex items-center gap-2 bg-[#080808] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]"
             >
@@ -381,30 +519,153 @@ export function ProjectsAdminPage() {
 
       {editing && (
         <form onSubmit={save} className="border border-[#080808] bg-[#FFFFFF] p-6 space-y-4">
+          <h2 className="font-editorial text-xl">
+            {editing === 'new' ? 'Create Project' : 'Edit Project'}
+          </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <input
-              type="text"
-              required
-              placeholder="Project Title"
-              value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="border border-[#D4D4D4] px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Category"
-              value={form.category}
-              onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Project Title *</label>
+              <input
+                type="text"
+                required
+                value={form.title}
+                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Category</label>
+              <input
+                type="text"
+                value={form.category}
+                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Badge / Status Label</label>
+              <input
+                type="text"
+                value={form.statusLabel}
+                onChange={(e) => setForm((f) => ({ ...f, statusLabel: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Location</label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+                Image Path / URL
+              </label>
+              <input
+                type="text"
+                value={form.imageBase}
+                onChange={(e) => setForm((f) => ({ ...f, imageBase: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+              <MediaPicker onPick={item=>setForm(f=>({...f,imageBase:item.url,imageAlt:item.altText || item.title}))}/>
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Image Alt Text</label>
+              <input
+                type="text"
+                value={form.imageAlt}
+                onChange={(e) => setForm((f) => ({ ...f, imageAlt: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Project Summary</label>
+            <textarea
+              rows={2}
+              value={form.summary}
+              onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
+              className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
             />
           </div>
-          <textarea
-            rows={3}
-            placeholder="Project Summary"
-            value={form.summary}
-            onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
-            className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+                Objectives (one per line)
+              </label>
+              <textarea
+                rows={3}
+                value={form.objectivesText}
+                onChange={(e) => setForm((f) => ({ ...f, objectivesText: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+                Services Delivered (one per line)
+              </label>
+              <textarea
+                rows={3}
+                value={form.servicesDeliveredText}
+                onChange={(e) => setForm((f) => ({ ...f, servicesDeliveredText: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">
+                Technologies (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={form.technologiesText}
+                onChange={(e) => setForm((f) => ({ ...f, technologiesText: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">SEO Title</label>
+              <input
+                type="text"
+                value={form.seoTitle}
+                onChange={(e) => setForm((f) => ({ ...f, seoTitle: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">SEO Description</label>
+              <input
+                type="text"
+                value={form.seoDescription}
+                onChange={(e) => setForm((f) => ({ ...f, seoDescription: e.target.value }))}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <RelatedContent form={form} setForm={setForm} groups={{'serviceSlugs': 'services'}}/>
+          <PreviewFields form={form} setForm={setForm}/>
+          {editing === 'new' && can('projects.publish') && (
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-[0.14em]">Initial Status</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                className="mt-1 border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-sm"
+              >
+                <option value="draft">Draft (hidden from public site)</option>
+                <option value="published">Published (live immediately)</option>
+              </select>
+            </div>
+          )}
+
           <div className="flex gap-3">
             <button type="submit" className="bg-[#080808] px-5 py-2 text-xs font-medium uppercase text-[#FFFFFF]">
               Save Project
@@ -423,6 +684,7 @@ export function ProjectsAdminPage() {
               <span className="border border-[#080808] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
                 {p.status}
               </span>
+              <span className="ml-2 text-xs text-[#595959]">/work/{p.slug}</span>
               <h2 className="mt-2 font-editorial text-xl">{p.title}</h2>
               <p className="mt-1 text-xs text-[#595959]">{p.category} &middot; {p.summary}</p>
             </div>
@@ -434,10 +696,23 @@ export function ProjectsAdminPage() {
                     setEditing(p.id);
                     setForm({
                       title: p.title,
+      serviceSlugs: p.serviceSlugs,
+
+                      slug: p.slug,
+                      mockup: p.mockup,
                       category: p.category,
+                      statusLabel: p.statusLabel || 'Concept Showcase',
                       summary: p.summary,
                       location: p.location,
                       year: p.year,
+                      imageBase: p.imageBase || '/images/portfolio-business',
+                      imageAlt: p.imageAlt || '',
+                      objectivesText: (p.objectives || []).join('\n'),
+                      servicesDeliveredText: (p.servicesDelivered || []).join('\n'),
+                      technologiesText: (p.technologies || []).join(', '),
+                      seoTitle: p.seoTitle || '',
+                      seoDescription: p.seoDescription || '',
+                      status: p.status,
                     });
                   }}
                   className="border border-[#080808] px-3 py-1.5 text-[11px] uppercase tracking-[0.14em]"
@@ -478,6 +753,7 @@ export function ProjectsAdminPage() {
         onConfirm={async () => {
           await apiRequest(`/api/admin/projects/${delTarget.id}`, { method: 'DELETE', body: {} });
           setDelTarget(null);
+          setMsg('Project deleted.');
           await load();
         }}
         onCancel={() => setDelTarget(null)}
@@ -493,7 +769,8 @@ export function TeamAdminPage() {
   const { can } = useAuth();
   const [team, setTeam] = useState([]);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', role: '', bio: '', photo: '', photoAlt: '' });
+  const [form, setForm] = useState({ name: '', role: '', bio: '', photo: '', photoAlt: '', isPlaceholder: false });
+  const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
   const load = useCallback(async () => {
@@ -520,6 +797,7 @@ export function TeamAdminPage() {
         body: { orderedIds: next.map((m) => m.id) },
       });
       setTeam(res.team || []);
+      setMsg('Team order updated.');
     } catch (e) {
       setErr(e.message);
     }
@@ -528,17 +806,20 @@ export function TeamAdminPage() {
   const save = async (e) => {
     e.preventDefault();
     setErr('');
+    setMsg('');
     const payload = {
       ...(can('team.edit') || editing === 'new'
-        ? { name: form.name, role: form.role, bio: form.bio }
+        ? { name: form.name, role: form.role, bio: form.bio, serviceSlug:form.serviceSlug, isPlaceholder: form.isPlaceholder }
         : {}),
       ...(can('team.manage_photos') ? { photo: form.photo || null, photoAlt: form.photoAlt } : {}),
     };
     try {
       if (editing === 'new') {
         await apiRequest('/api/admin/team', { method: 'POST', body: payload });
+        setMsg('Team member added.');
       } else {
         await apiRequest(`/api/admin/team/${editing}`, { method: 'PATCH', body: payload });
+        setMsg('Team member updated.');
       }
       setEditing(null);
       await load();
@@ -559,7 +840,7 @@ export function TeamAdminPage() {
               type="button"
               onClick={() => {
                 setEditing('new');
-                setForm({ name: '', role: '', bio: '', photo: '', photoAlt: '' });
+                setForm({ name: '', role: '', bio: '', photo: '', photoAlt: '', isPlaceholder: false });
               }}
               className="inline-flex items-center gap-2 bg-[#080808] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]"
             >
@@ -569,6 +850,7 @@ export function TeamAdminPage() {
         }
       />
 
+      {msg && <p role="status" className="border border-[#080808] bg-[#FFFFFF] p-3 text-xs">{msg}</p>}
       {err && <p role="alert" className="border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">{err}</p>}
 
       {editing && (
@@ -600,6 +882,14 @@ export function TeamAdminPage() {
             onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
             className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
           />
+          {(editing === 'new' || can('team.edit')) && <RelatedContent form={form} setForm={setForm} groups={{ serviceSlug:'services' }}/>}
+          {can('team.edit') && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={!form.isPlaceholder}
+                onChange={e => setForm(f => ({ ...f, isPlaceholder: !e.target.checked }))} />
+              Show this profile on the About page
+            </label>
+          )}
           {can('team.manage_photos') && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-[#E5E5E5] pt-4">
               <input
@@ -609,6 +899,7 @@ export function TeamAdminPage() {
                 onChange={(e) => setForm((f) => ({ ...f, photo: e.target.value }))}
                 className="border border-[#D4D4D4] px-3 py-2 text-sm"
               />
+              <MediaPicker onPick={item=>setForm(f=>({...f,photo:item.url,photoAlt:item.altText || item.title}))}/>
               <input
                 type="text"
                 placeholder="Portrait Alt Text"
@@ -668,9 +959,11 @@ export function TeamAdminPage() {
                     setForm({
                       name: m.name,
                       role: m.role,
+                      serviceSlug:m.serviceSlug,
                       bio: m.bio,
                       photo: m.photo || '',
                       photoAlt: m.photoAlt || '',
+                      isPlaceholder: Boolean(m.isPlaceholder),
                     });
                   }}
                   className="border border-[#080808] px-3 py-1.5 text-[11px] uppercase"
@@ -683,6 +976,7 @@ export function TeamAdminPage() {
                   type="button"
                   onClick={async () => {
                     await apiRequest(`/api/admin/team/${m.id}`, { method: 'DELETE', body: {} });
+                    setMsg('Team member deleted.');
                     await load();
                   }}
                   className="border border-[#B91C1C] p-2 text-[#B91C1C]"
@@ -706,7 +1000,20 @@ export function ServicesAdminPage() {
   const { can } = useAuth();
   const [services, setServices] = useState([]);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ title: '', summary: '', seoTitle: '', seoDescription: '' });
+  const [form, setForm] = useState({
+    title: '',
+    shortTitle: '',
+    summary: '',
+    intro: '',
+    deliverablesText: '',
+    processText: '',
+    businessValue: '',
+    technologiesText: '',
+    seoTitle: '',
+    seoDescription: '',
+    status: 'published',
+  });
+  const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
   const load = useCallback(async () => {
@@ -725,18 +1032,32 @@ export function ServicesAdminPage() {
   const save = async (e) => {
     e.preventDefault();
     setErr('');
+    setMsg('');
     const payload = {
       title: form.title,
+      number:form.number,
+      shortTitle: form.shortTitle || form.title,
+      relatedProjects: form.relatedProjects,
+      relatedInsights: form.relatedInsights,
+
       summary: form.summary,
+      intro: form.intro,
+      deliverables: linesToArray(form.deliverablesText),
+      process: linesToArray(form.processText),
+      businessValue: form.businessValue,
+      technologies: csvToArray(form.technologiesText),
       ...(can('services.manage_seo')
         ? { seoTitle: form.seoTitle, seoDescription: form.seoDescription }
         : {}),
+      ...(editing === 'new' && can('services.publish') ? { status: form.status } : {}),
     };
     try {
       if (editing === 'new') {
         await apiRequest('/api/admin/services', { method: 'POST', body: payload });
+        setMsg('Service created.');
       } else {
         await apiRequest(`/api/admin/services/${editing}`, { method: 'PATCH', body: payload });
+        setMsg('Service updated and synced.');
       }
       setEditing(null);
       await load();
@@ -750,14 +1071,26 @@ export function ServicesAdminPage() {
       <ModuleHeader
         eyebrow="Module D &middot; Offerings"
         title="Services Management"
-        subtitle="Maintain agency service copy, publication state, and SEO metadata."
+        subtitle="Maintain agency service copy, deliverables, publication state, and SEO metadata."
         action={
           can('services.create') && (
             <button
               type="button"
               onClick={() => {
                 setEditing('new');
-                setForm({ title: '', summary: '', seoTitle: '', seoDescription: '' });
+                setForm({
+                  title: '',
+                  shortTitle: '',
+                  summary: '',
+                  intro: '',
+                  deliverablesText: '',
+                  processText: '',
+                  businessValue: '',
+                  technologiesText: '',
+                  seoTitle: '',
+                  seoDescription: '',
+                  status: 'published',
+                });
               }}
               className="inline-flex items-center gap-2 bg-[#080808] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]"
             >
@@ -767,27 +1100,85 @@ export function ServicesAdminPage() {
         }
       />
 
+      {msg && <p role="status" className="border border-[#080808] bg-[#FFFFFF] p-3 text-xs">{msg}</p>}
       {err && <p role="alert" className="border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">{err}</p>}
 
       {editing && (
         <form onSubmit={save} className="border border-[#080808] bg-[#FFFFFF] p-6 space-y-4">
-          <input
-            type="text"
-            required
-            placeholder="Service Title"
-            value={form.title}
-            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-            className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
-          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <input
+              type="text"
+              required
+              placeholder="Service Title"
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              placeholder="Short Title"
+              value={form.shortTitle}
+              onChange={(e) => setForm((f) => ({ ...f, shortTitle: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
           <textarea
             rows={2}
-            placeholder="Summary"
+            placeholder="Summary (shown on Home & cards)"
             value={form.summary}
             onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
             className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
           />
+          <textarea
+            rows={2}
+            placeholder="Intro Paragraph (shown on Services page)"
+            value={form.intro}
+            onChange={(e) => setForm((f) => ({ ...f, intro: e.target.value }))}
+            className="w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <textarea
+              rows={3}
+              placeholder="Deliverables (one per line)"
+              value={form.deliverablesText}
+              onChange={(e) => setForm((f) => ({ ...f, deliverablesText: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+            <textarea
+              rows={3}
+              placeholder="Process Steps (one per line)"
+              value={form.processText}
+              onChange={(e) => setForm((f) => ({ ...f, processText: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <input
+              type="text"
+              placeholder="Business Value Statement"
+              value={form.businessValue}
+              onChange={(e) => setForm((f) => ({ ...f, businessValue: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              placeholder="Technologies (comma-separated)"
+              value={form.technologiesText}
+              onChange={(e) => setForm((f) => ({ ...f, technologiesText: e.target.value }))}
+              className="border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <RelatedContent form={form} setForm={setForm} groups={{'relatedProjects': 'projects', 'relatedInsights': 'blogs'}}/>
+          <label className="block text-sm">Display order
+            <input className="ml-2 border p-2" placeholder="01" value={form.number || ''} onChange={e=>setForm(f=>({...f,number:e.target.value}))}/>
+          </label>
+          {editing==='new' && can('services.publish') && <label className="block text-sm">Initial status
+            <select className="ml-3 border p-2" value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))}>
+              <option value="draft">Draft</option><option value="published">Published</option>
+            </select>
+          </label>}
           {can('services.manage_seo') && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 border-t border-[#E5E5E5] pt-4">
               <input
                 type="text"
                 placeholder="SEO Title"
@@ -820,7 +1211,7 @@ export function ServicesAdminPage() {
           <div key={s.id} className="border border-[#E5E5E5] bg-[#FFFFFF] p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#595959]">
-                {s.number} &middot; {s.status}
+                {s.number} &middot; {s.status} &middot; /services/{s.slug}
               </span>
               <h2 className="mt-1 font-editorial text-xl">{s.title}</h2>
               <p className="mt-1 text-xs text-[#595959]">{s.summary}</p>
@@ -833,9 +1224,20 @@ export function ServicesAdminPage() {
                     setEditing(s.id);
                     setForm({
                       title: s.title,
+      relatedProjects: s.relatedProjects,
+      relatedInsights: s.relatedInsights,
+
+                      number:s.number,
+                      shortTitle: s.shortTitle || s.title,
                       summary: s.summary,
+                      intro: s.intro || '',
+                      deliverablesText: (s.deliverables || []).join('\n'),
+                      processText: (s.process || []).join('\n'),
+                      businessValue: s.businessValue || '',
+                      technologiesText: (s.technologies || []).join(', '),
                       seoTitle: s.seoTitle || '',
                       seoDescription: s.seoDescription || '',
+                      status: s.status,
                     });
                   }}
                   className="border border-[#080808] px-3 py-1.5 text-[11px] uppercase"
@@ -851,6 +1253,7 @@ export function ServicesAdminPage() {
                       method: 'PATCH',
                       body: { status: s.status === 'published' ? 'draft' : 'published' },
                     });
+                    setMsg('Service visibility updated.');
                     await load();
                   }}
                   className="border border-[#D4D4D4] px-3 py-1.5 text-[11px] uppercase"
@@ -863,6 +1266,7 @@ export function ServicesAdminPage() {
                   type="button"
                   onClick={async () => {
                     await apiRequest(`/api/admin/services/${s.id}`, { method: 'DELETE', body: {} });
+                    setMsg('Service deleted.');
                     await load();
                   }}
                   className="border border-[#B91C1C] px-3 py-1.5 text-[11px] uppercase text-[#B91C1C]"
@@ -883,6 +1287,9 @@ export function ServicesAdminPage() {
 =========================== */
 export function MediaAdminPage() {
   const { can } = useAuth();
+  const [file,setFile] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const [editing,setEditing] = useState('');
   const [media, setMedia] = useState([]);
   const [form, setForm] = useState({ title: '', url: '', altText: '', category: 'Editorial' });
   const [err, setErr] = useState('');
@@ -904,12 +1311,19 @@ export function MediaAdminPage() {
     e.preventDefault();
     setErr('');
     try {
-      await apiRequest('/api/admin/media', { method: 'POST', body: form });
+      setBusy(true);
+      const content = file ? await prepareImage(file) : undefined;
+      await apiRequest('/api/admin/media' + (editing ? '/' + editing : ''), {
+        method: editing ? 'PATCH' : 'POST', body:{...form,content}
+      });
+      setEditing('');
+      setFile(null);
+      e.target.reset();
       setForm({ title: '', url: '', altText: '', category: 'Editorial' });
       await load();
     } catch (e2) {
       setErr(e2.message);
-    }
+    } finally { setBusy(false); }
   };
 
   return (
@@ -922,8 +1336,15 @@ export function MediaAdminPage() {
 
       {err && <p role="alert" className="border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">{err}</p>}
 
-      {can('media.upload') && (
+      {(can('media.upload') || editing) && (
         <form onSubmit={handleUpload} className="border border-[#E5E5E5] bg-[#FFFFFF] p-5 grid grid-cols-1 gap-3 sm:grid-cols-4">
+          {!editing && <label className="text-sm sm:col-span-4">Choose a public photo or supply an image URL below. Photos are resized before upload.
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="mt-3 block w-full border p-3" onChange={e=>{
+              const image=e.target.files?.[0];
+              setFile(image);
+              if (image) setForm(f=>({...f,title:f.title || image.name.replace(/\.[^.]+$/,''),url:''}));
+            }}/>
+          </label>}
           <input
             type="text"
             required
@@ -934,7 +1355,8 @@ export function MediaAdminPage() {
           />
           <input
             type="text"
-            required
+            required={!file}
+            disabled={!!file || !!editing}
             placeholder="Image Path / URL"
             value={form.url}
             onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
@@ -947,9 +1369,10 @@ export function MediaAdminPage() {
             onChange={(e) => setForm((f) => ({ ...f, altText: e.target.value }))}
             className="border border-[#D4D4D4] px-3 py-2 text-sm"
           />
-          <button type="submit" className="bg-[#080808] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]">
-            Add Asset
+          <button disabled={busy} type="submit" className="bg-[#080808] px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF]">
+            {busy?'Saving…':editing?'Save asset':'Add Asset'}
           </button>
+          {editing && <button type="button" onClick={()=>{setEditing('');setForm({title:'',url:'',altText:'',category:'Editorial'});}}>Cancel</button>}
         </form>
       )}
 
@@ -961,10 +1384,13 @@ export function MediaAdminPage() {
             </div>
             <p className="font-medium text-sm">{m.title}</p>
             <p className="text-xs text-[#595959] truncate">{m.url}</p>
+            <button type="button" className="mr-3 text-sm underline" onClick={()=>navigator.clipboard.writeText(m.url).catch(()=>setErr('Copy the path shown above.'))}>Copy path</button>
+            {can('media.edit') && <button className="mr-3 text-sm underline" onClick={()=>{setEditing(m.id);setForm(m);setFile(null);window.scrollTo(0,0);}}>Edit</button>}
             {can('media.delete') && (
               <button
                 type="button"
                 onClick={async () => {
+                  if (!window.confirm('Delete this asset? Replace it on any pages using it first.')) return;
                   await apiRequest(`/api/admin/media/${m.id}`, { method: 'DELETE', body: {} });
                   await load();
                 }}
@@ -1004,14 +1430,16 @@ export function SeoAdminPage() {
       body.defaultTitle = seo.defaultTitle;
       body.defaultDescription = seo.defaultDescription;
       body.titleTemplate = seo.titleTemplate;
+      body.ogImage = seo.ogImage;
     }
+    if (can('seo.manage_sitemaps')) body.sitemapConfig=seo.sitemapConfig;
     if (can('seo.manage_robots')) {
       body.robotsTxt = seo.robotsTxt;
     }
     try {
       const d = await apiRequest('/api/admin/seo', { method: 'PATCH', body });
       setSeo(d.seo);
-      setMsg('SEO configuration saved.');
+      setMsg('SEO configuration saved and synced.');
     } catch (e2) {
       setErr(e2.message);
     }
@@ -1024,7 +1452,7 @@ export function SeoAdminPage() {
       <ModuleHeader
         eyebrow="Module F &middot; Search Architecture"
         title="SEO Management"
-        subtitle="Global metadata, sitemaps, redirects, and robots.txt directives."
+        subtitle="Global metadata, Open Graph image, sitemaps, and robots.txt directives."
       />
       {msg && <p role="status" className="border border-[#080808] bg-[#FFFFFF] p-3 text-xs">{msg}</p>}
       {err && <p role="alert" className="border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">{err}</p>}
@@ -1039,6 +1467,28 @@ export function SeoAdminPage() {
             onChange={(e) => setSeo((s) => ({ ...s, defaultTitle: e.target.value }))}
             className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
           />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Title Template</label>
+            <input
+              type="text"
+              disabled={!can('seo.edit_metadata')}
+              value={seo.titleTemplate}
+              onChange={(e) => setSeo((s) => ({ ...s, titleTemplate: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Default OG Image</label>
+            <input
+              type="text"
+              disabled={!can('seo.edit_metadata')}
+              value={seo.ogImage}
+              onChange={(e) => setSeo((s) => ({ ...s, ogImage: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
         </div>
         <div>
           <label className="block text-xs font-medium uppercase tracking-[0.14em]">Default Description</label>
@@ -1060,7 +1510,15 @@ export function SeoAdminPage() {
             className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 font-mono text-xs"
           />
         </div>
-        {(can('seo.edit_metadata') || can('seo.manage_robots')) && (
+        {can('seo.manage_sitemaps') && <fieldset className="space-y-2 text-sm">
+          <legend className="mb-2 font-medium">Include published pages in the sitemap</legend>
+          {['Services','Projects','Insights'].map(title=>{
+            const key='include'+title;
+            return <label className="flex gap-2" key={key}><input type="checkbox" checked={seo.sitemapConfig?.[key] !== false}
+              onChange={e=>setSeo(s=>({...s,sitemapConfig:{...s.sitemapConfig,[key]:e.target.checked}}))}/>{title}</label>;
+          })}
+        </fieldset>}
+        {(can('seo.edit_metadata') || can('seo.manage_robots') || can('seo.manage_sitemaps')) && (
           <button type="submit" className="bg-[#080808] px-6 py-2.5 text-xs uppercase tracking-[0.16em] text-[#FFFFFF]">
             Save SEO Settings
           </button>
@@ -1093,8 +1551,11 @@ export function SettingsAdminPage() {
     if (can('settings.edit')) {
       body.brandName = settings.brandName;
       body.tagline = settings.tagline;
+      body.headline = settings.headline;
+      body.location = settings.location;
       body.email = settings.email;
       body.phoneDisplay = settings.phoneDisplay;
+      body.whatsappNumber = settings.whatsappNumber;
       body.instagramUrl = settings.instagramUrl;
       body.linkedinUrl = settings.linkedinUrl;
     }
@@ -1105,7 +1566,7 @@ export function SettingsAdminPage() {
     try {
       const d = await apiRequest('/api/admin/settings', { method: 'PATCH', body });
       setSettings(d.settings);
-      setMsg('Website settings saved.');
+      setMsg('Website settings saved and synced to the public website.');
     } catch (e2) {
       setErr(e2.message);
     }
@@ -1118,7 +1579,7 @@ export function SettingsAdminPage() {
       <ModuleHeader
         eyebrow="Module G &middot; Configuration"
         title="Website Settings"
-        subtitle="Studio contact channels, branding copy, and analytics integrations."
+        subtitle="Studio contact channels, branding copy, social URLs, and analytics integrations."
       />
       {msg && <p role="status" className="border border-[#080808] bg-[#FFFFFF] p-3 text-xs">{msg}</p>}
       {err && <p role="alert" className="border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]">{err}</p>}
@@ -1145,6 +1606,16 @@ export function SettingsAdminPage() {
               className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Hero Headline</label>
+            <input
+              type="text"
+              disabled={!can('settings.edit')}
+              value={settings.headline}
+              onChange={(e) => setSettings((s) => ({ ...s, headline: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
           <div>
             <label className="block text-xs font-medium uppercase tracking-[0.14em]">Studio Email</label>
             <input
@@ -1156,12 +1627,52 @@ export function SettingsAdminPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Location</label>
+            <input
+              type="text"
+              disabled={!can('settings.edit')}
+              value={settings.location}
+              onChange={(e) => setSettings((s) => ({ ...s, location: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-medium uppercase tracking-[0.14em]">Phone Display</label>
             <input
               type="text"
               disabled={!can('settings.edit')}
               value={settings.phoneDisplay}
               onChange={(e) => setSettings((s) => ({ ...s, phoneDisplay: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">WhatsApp Number</label>
+            <input
+              type="text"
+              disabled={!can('settings.edit')}
+              value={settings.whatsappNumber}
+              onChange={(e) => setSettings((s) => ({ ...s, whatsappNumber: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">Instagram URL</label>
+            <input
+              type="url"
+              disabled={!can('settings.edit')}
+              value={settings.instagramUrl}
+              onChange={(e) => setSettings((s) => ({ ...s, instagramUrl: e.target.value }))}
+              className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium uppercase tracking-[0.14em]">LinkedIn URL</label>
+            <input
+              type="url"
+              disabled={!can('settings.edit')}
+              value={settings.linkedinUrl}
+              onChange={(e) => setSettings((s) => ({ ...s, linkedinUrl: e.target.value }))}
               className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
             />
           </div>

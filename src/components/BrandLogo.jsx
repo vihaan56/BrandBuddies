@@ -1,3 +1,4 @@
+import { usePublicContent } from '../PublicContent';
 import bbLogoDark from '../assets/bb-logo-dark.png';
 import bbLogoLight from '../assets/bb-logo-light.png';
 
@@ -11,7 +12,8 @@ export default function BrandLogo({
   alt = 'Brand Buddies monogram',
   decorative = false,
 }) {
-  const src = variant === 'light' ? bbLogoLight : bbLogoDark;
+  const identity = usePublicContent()?.identity;
+  const src = variant === 'light' ? identity?.lightLogo || bbLogoLight : identity?.darkLogo || bbLogoDark;
 
   return (
     <img

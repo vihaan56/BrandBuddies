@@ -10,6 +10,9 @@ function brandBuddiesApiPlugin() {
     name: 'brand-buddies-api-middleware',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
+        if (['/robots.txt', '/sitemap.xml'].includes(req.url?.split('?')[0])) {
+          return dispatchApiRequest(req, res);
+        }
         if (!req.url || !req.url.startsWith('/api/')) {
           return next();
         }

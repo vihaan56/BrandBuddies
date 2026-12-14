@@ -1,3 +1,4 @@
+import { addEnquiry } from '../server/routes/studio.js';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { after, before, describe, test } from 'node:test';
@@ -175,10 +176,13 @@ describe('Brand Buddies RBAC & Super Admin Security Suite', () => {
     assert.equal(secondSetup.status, 409);
   });
 
-  test('2. Super Admin can access all 9 modules', async () => {
+  test('2. Super Admin can access all modules', async () => {
     const endpoints = [
       '/api/admin/users',
       '/api/admin/roles',
+      '/api/admin/studio/analytics',
+      '/api/admin/studio/records/clients',
+      '/api/admin/studio/sections/identity',
       '/api/admin/blogs',
       '/api/admin/projects',
       '/api/admin/team',
@@ -194,6 +198,60 @@ describe('Brand Buddies RBAC & Super Admin Security Suite', () => {
       const res = await superAdminClient.request(ep);
       assert.equal(res.status, 200, `Expected 200 for Super Admin on ${ep}, got ${res.status}`);
     }
+  });
+
+  test('package drafts stay private, edits require a current revision and proof needs approval', async () => {
+    const visitor = new InProcessCookieClient(db);
+    const base = '/api/admin/studio/sections/';
+    const packages = base + 'packages';
+    assert.equal((await visitor.request(packages)).status,401);
+    const { data: initial } = await superAdminClient.request(packages);
+    assert.equal(initial.data.length,21);
+    assert.equal(new Set(initial.data.map(p=>p.name)).size,21);
+    assert.equal(initial.data.filter(p=>p.recommended).length,7);
+    assert.equal(initial.data.find(p=>p.name==='Startup Launch').startingPrice,'₹10,999');
+    assert.equal(initial.data.filter(plan=>!plan.published).length,18);
+    const before = await visitor.request('/api/public/content');
+    assert.deepEqual(before.data.studio.packages.map(p=>[p.name,p.startingPrice]), [
+      ['Business website / Starter','₹5,999'], ['Social media / Essential','₹7,999'], ['Business Growth','₹29,999'],
+    ]);
+    assert.ok(before.data.studio.packages.every(p=>!('inclusions' in p) && !('exclusions' in p)));
+    initial.data.forEach(plan=>{plan.published=false;});
+    const result = await superAdminClient.request(packages, {method:'PUT',body:initial});
+    assert.equal(result.status,200);
+    assert.equal((await superAdminClient.request(packages,{method:'PUT',body:initial})).status,409);
+    const after = await visitor.request('/api/public/content');
+    assert.deepEqual(after.data.studio.packages,[]);
+    const proof = await superAdminClient.request(base+'testimonials',{
+      method:'PUT',body:{data:[{name:'Example',quote:'Example',approved:false,published:true}]},
+    });
+    assert.equal(proof.status,422);
+  });
+
+  test('private bookings remove a slot, reject duplicates and support explicit release', async () => {
+    const visitor = new InProcessCookieClient(db);
+    const base = '/api/admin/studio/';
+    const slot = new Date(Date.now()+86400000).toISOString();
+    const save = await superAdminClient.request(base+'sections/availability',{
+      method:'PUT',body:{data:[{start:slot}]},
+    });
+    assert.equal(save.status,200);
+    const details = {service:'Free consultation',email:'private@example.test'};
+    const bookings = await Promise.allSettled([addEnquiry(db,details,slot),addEnquiry(db,details,slot)]);
+    assert.equal(bookings.filter(r=>r.status==='fulfilled').length,1);
+    assert.equal(bookings.find(r=>r.status==='rejected').reason.status,409);
+    const content = (await visitor.request('/api/public/content')).data;
+    assert.deepEqual(content.studio.availability,[]);
+    assert.ok(!JSON.stringify(content).includes(details.email));
+    const inbox = base+'records/enquiries';
+    assert.equal((await visitor.request(inbox)).status,401);
+    const {data:{items}} = await superAdminClient.request(inbox);
+    assert.equal(items[0].email,details.email);
+    const release = await superAdminClient.request(inbox+'/'+items[0].id,{
+      method:'PUT',body:{stage:'Contacted',release:true,notes:'Internal'},
+    });
+    assert.equal(release.status,200);
+    assert.deepEqual((await visitor.request('/api/public/content')).data.studio.availability,[{start:slot}]);
   });
 
   test('3. Employee creation, invite token password setup, and granular permission enforcement', async () => {

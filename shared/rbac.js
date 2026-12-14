@@ -21,6 +21,14 @@ export const USER_STATUSES = {
 
 export const PERMISSION_GROUPS = [
   {
+    id: 'studio', code: 'J', label: 'Studio operations',
+    description: 'Manage private customer records, consultations and traffic reporting.',
+    permissions: [
+      { key: 'studio.crm', label: 'Manage client work', description: 'Read and manage enquiries, bookings, clients and private projects' },
+      { key: 'studio.analytics', label: 'View analytics', description: 'View aggregate website traffic and lead totals' },
+    ],
+  },
+  {
     id: 'blog',
     code: 'A',
     label: 'Blog Management',

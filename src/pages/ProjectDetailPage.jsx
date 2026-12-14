@@ -1,20 +1,19 @@
+import { Results } from '../components/StudioSections';
+import { usePublicContent } from '../PublicContent';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Monitor, Smartphone } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ArrowButton from '../components/ArrowButton';
-import EditorialImage from '../components/EditorialImage';
+import EditorialImage, { imageSource } from '../components/EditorialImage';
 import FinalCta from '../components/FinalCta';
-import { PROJECTS, getProjectBySlug } from '../data/projects';
-import { getServiceBySlug } from '../data/services';
-import {
-  buildBreadcrumbSchema,
-  buildOrganizationSchema,
-  composeGraphSchema,
-} from '../utils/seoSchema';
+import { buildBreadcrumbSchema, buildOrganizationSchema, composeGraphSchema } from '../utils/seoSchema';
 
 export default function ProjectDetailPage() {
+  const { studio, identity, PROJECTS, getProjectBySlug, getServiceBySlug, SITE_CONFIG } =
+    usePublicContent();
+  const copy = studio.copyProjectDetail;
   const { slug } = useParams();
   const [deviceView, setDeviceView] = useState('desktop');
   const project = getProjectBySlug(slug);
@@ -30,11 +29,11 @@ export default function ProjectDetailPage() {
         />
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">404</p>
         <h1 className="mt-4 font-editorial text-4xl text-[#080808] sm:text-6xl">
-          Project Not Found
+          {copy.projectNotFound}
         </h1>
         <div className="mt-8">
           <ArrowButton to="/work" variant="primary">
-            Back to Portfolio
+            {copy.backToPortfolio}
           </ArrowButton>
         </div>
       </section>
@@ -53,18 +52,17 @@ export default function ProjectDetailPage() {
   ];
 
   const projectStructuredData = composeGraphSchema(
-    buildOrganizationSchema(),
+    buildOrganizationSchema(SITE_CONFIG),
     buildBreadcrumbSchema(breadcrumbItems)
   );
 
   return (
     <div>
       <SeoHead
-        title={`${project.seoTitle} | Brand Buddies`}
-        rawTitle
-        description={project.seoDescription}
+        title={project.seoTitle || project.title}
+        description={project.seoDescription || project.summary}
         path={`/work/${project.slug}`}
-        image={`${project.imageBase}-1400.jpg`}
+        image={imageSource(project.imageBase)}
         imageAlt={project.imageAlt}
         structuredData={projectStructuredData}
       />
@@ -79,7 +77,7 @@ export default function ProjectDetailPage() {
             className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#595959] transition-colors hover:text-[#080808]"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            <span>All Work</span>
+            <span>{copy.allWork}</span>
           </Link>
 
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
@@ -93,7 +91,7 @@ export default function ProjectDetailPage() {
                 </span>
               </div>
 
-              <h1 className="mt-5 font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+              <h1 className="mt-5 font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
                 {project.title}
               </h1>
             </div>
@@ -119,19 +117,21 @@ export default function ProjectDetailPage() {
       </section>
 
       {/* Objectives, Deliverables & Tech Stack */}
-      <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-20 sm:py-24">
+      <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                Project Objectives
+                {copy.projectObjectives}
               </p>
               <h2 className="mt-3 font-editorial text-3xl text-[#080808]">
-                Strategic Intent &amp; UX Goals
+                {copy.strategicIntentUxGoals}
               </h2>
-              <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#595959]">
-                Note: This is a demonstration concept showcase; no live client metrics are implied.
-              </p>
+              {/concept/i.test(project.statusLabel) && (
+                <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#595959]">
+                  {copy.noteThisIsADemonstration}
+                </p>
+              )}
             </div>
 
             <div className="space-y-4 lg:col-span-7">
@@ -152,15 +152,12 @@ export default function ProjectDetailPage() {
           <div className="mt-16 grid grid-cols-1 gap-8 border-t border-[#E5E5E5] pt-14 md:grid-cols-2">
             <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
               <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                Services Delivered
+                {copy.servicesDelivered}
               </h3>
               <ul className="mt-5 space-y-3 text-sm text-[#080808] sm:text-base">
                 {project.servicesDelivered.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#080808]"
-                    />
+                    <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#080808]" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -169,7 +166,7 @@ export default function ProjectDetailPage() {
               {usedServices.length > 0 && (
                 <div className="mt-6 border-t border-[#E5E5E5] pt-5">
                   <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                    Explore Service Capabilities
+                    {copy.exploreServiceCapabilities}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {usedServices.map((srv) => (
@@ -189,7 +186,7 @@ export default function ProjectDetailPage() {
 
             <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-8">
               <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                Technologies &amp; Standards
+                {copy.technologiesStandards}
               </h3>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 {project.technologies.map((tech) => (
@@ -207,215 +204,222 @@ export default function ProjectDetailPage() {
       </section>
 
       {/* Interactive Desktop & Mobile Mockups */}
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-20 sm:py-28">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E5] pb-8 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                Responsive Presentation
-              </p>
-              <h2 className="mt-3 font-editorial text-3xl tracking-editorial text-[#080808] sm:text-5xl">
-                Desktop &amp; Mobile Mockups
-              </h2>
-            </div>
-
-            <div
-              className="inline-flex border border-[#E5E5E5]"
-              role="group"
-              aria-label="Switch mockup viewport"
-            >
-              <button
-                type="button"
-                onClick={() => setDeviceView('desktop')}
-                aria-pressed={deviceView === 'desktop'}
-                className={`inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
-                  deviceView === 'desktop'
-                    ? 'bg-[#080808] text-[#FFFFFF]'
-                    : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
-                }`}
-              >
-                <Monitor aria-hidden="true" className="h-4 w-4" />
-                <span>Desktop</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeviceView('mobile')}
-                aria-pressed={deviceView === 'mobile'}
-                className={`inline-flex min-h-[44px] items-center gap-2 border-l border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
-                  deviceView === 'mobile'
-                    ? 'bg-[#080808] text-[#FFFFFF]'
-                    : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
-                }`}
-              >
-                <Smartphone aria-hidden="true" className="h-4 w-4" />
-                <span>Mobile</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-12 flex justify-center border border-[#E5E5E5] bg-[#F5F4F0] p-6 sm:p-12 lg:p-16">
-            {deviceView === 'desktop' ? (
-              /* Desktop Browser Frame */
-              <div className="w-full max-w-4xl border border-[#080808]/20 bg-[#FFFFFF]">
-                <div className="flex items-center justify-between border-b border-[#E5E5E5] px-4 py-3">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
-                  </div>
-                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#595959]">
-                    concept-preview / {project.slug}
-                  </span>
-                  <span className="w-8" />
+      <Results project={project} />
+      {!project.mockup?.hidden &&
+        Array.isArray(project.mockup?.navItems) &&
+        Array.isArray(project.mockup?.highlights) && (
+          <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-28">
+            <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+              <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E5] pb-8 sm:flex-row sm:items-end">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
+                    {copy.responsivePresentation}
+                  </p>
+                  <h2 className="mt-3 font-editorial text-3xl tracking-editorial text-[#080808] sm:text-5xl">
+                    {copy.desktopMobileMockups}
+                  </h2>
                 </div>
 
-                <div className="p-6 sm:p-10">
-                  <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-                    <span className="font-editorial text-lg tracking-wider text-[#080808]">
-                      {project.mockup.brandMark}
-                    </span>
-                    <div className="hidden gap-6 text-[10px] uppercase tracking-[0.18em] text-[#595959] sm:flex">
-                      {project.mockup.navItems.map((nav) => (
-                        <span key={nav}>{nav}</span>
-                      ))}
+                <div
+                  className="inline-flex border border-[#E5E5E5]"
+                  role="group"
+                  aria-label="Switch mockup viewport"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('desktop')}
+                    aria-pressed={deviceView === 'desktop'}
+                    className={`inline-flex min-h-[44px] items-center gap-2 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
+                      deviceView === 'desktop'
+                        ? 'bg-[#080808] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
+                    }`}
+                  >
+                    <Monitor aria-hidden="true" className="h-4 w-4" />
+                    <span>{copy.desktop}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeviceView('mobile')}
+                    aria-pressed={deviceView === 'mobile'}
+                    className={`inline-flex min-h-[44px] items-center gap-2 border-l border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors ${
+                      deviceView === 'mobile'
+                        ? 'bg-[#080808] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] text-[#080808] hover:bg-[#F5F4F0]'
+                    }`}
+                  >
+                    <Smartphone aria-hidden="true" className="h-4 w-4" />
+                    <span>{copy.mobile}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-12 flex justify-center border border-[#E5E5E5] bg-[#F5F4F0] p-3 sm:p-12 lg:p-16">
+                {deviceView === 'desktop' ? (
+                  /* Desktop Browser Frame */
+                  <div className="w-full max-w-4xl border border-[#080808]/20 bg-[#FFFFFF]">
+                    <div className="flex items-center justify-between border-b border-[#E5E5E5] px-4 py-3">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#E5E5E5]" />
+                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#595959]">
+                        preview / {project.slug}
+                      </span>
+                      <span className="w-8" />
+                    </div>
+
+                    <div className="p-6 sm:p-10">
+                      <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
+                        <span className="font-editorial text-lg tracking-wider text-[#080808]">
+                          {project.mockup.brandMark}
+                        </span>
+                        <div className="hidden gap-4 text-[10px] uppercase tracking-[0.18em] text-[#595959] lg:flex">
+                          {project.mockup.navItems.map((nav) => (
+                            <span key={nav}>{nav}</span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-8 grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+                        <div className="md:col-span-6">
+                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#595959]">
+                            {project.mockup.heroEyebrow}
+                          </p>
+                          <h3 className="mt-3 font-editorial text-3xl leading-tight text-[#080808] sm:text-4xl">
+                            {project.mockup.heroTitle}
+                          </h3>
+                          <span className="mt-6 inline-block border border-[#080808] bg-[#080808] px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                            {project.mockup.heroCta}
+                          </span>
+                        </div>
+                        <div className="aspect-[4/3] overflow-hidden border border-[#E5E5E5] md:col-span-6">
+                          <EditorialImage
+                            basePath={project.imageBase}
+                            alt={`${project.title} responsive desktop website design preview`}
+                            width={800}
+                            height={600}
+                            sizes="400px"
+                            className="h-full w-full object-cover grayscale"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-8 grid grid-cols-1 min-[460px]:grid-cols-2 gap-4 border-t border-[#E5E5E5] pt-5">
+                        {project.mockup.highlights.map((h) => (
+                          <div key={h.label}>
+                            <p className="text-[10px] uppercase tracking-[0.16em] text-[#595959]">
+                              {h.label}
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-[#080808]">{h.value}</p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="mt-8 grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-                    <div className="md:col-span-6">
-                      <p className="text-[10px] uppercase tracking-[0.2em] text-[#595959]">
-                        {project.mockup.heroEyebrow}
-                      </p>
-                      <h3 className="mt-3 font-editorial text-3xl leading-tight text-[#080808] sm:text-4xl">
-                        {project.mockup.heroTitle}
-                      </h3>
-                      <span className="mt-6 inline-block border border-[#080808] bg-[#080808] px-4 py-2 text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
-                        {project.mockup.heroCta}
+                ) : (
+                  /* Mobile Device Frame */
+                  <div className="w-full max-w-[330px] border-2 border-[#080808] bg-[#FFFFFF] p-4">
+                    <div className="mx-auto mb-4 h-1 w-14 bg-[#E5E5E5]" aria-hidden="true" />
+                    <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+                      <span className="font-editorial text-sm tracking-wider text-[#080808]">
+                        {project.mockup.brandMark}
+                      </span>
+                      <span className="text-[9px] uppercase tracking-[0.18em] text-[#595959]">
+                        {copy.menu}
                       </span>
                     </div>
-                    <div className="aspect-[4/3] overflow-hidden border border-[#E5E5E5] md:col-span-6">
-                      <EditorialImage
-                        basePath={project.imageBase}
-                        alt={`${project.title} responsive desktop website design preview`}
-                        width={800}
-                        height={600}
-                        sizes="400px"
-                        className="h-full w-full object-cover grayscale"
-                      />
+                    <div className="mt-5">
+                      <p className="text-[9px] uppercase tracking-[0.2em] text-[#595959]">
+                        {project.mockup.heroEyebrow}
+                      </p>
+                      <h3 className="mt-2 font-editorial text-2xl leading-tight text-[#080808]">
+                        {project.mockup.heroTitle}
+                      </h3>
+                      <div className="mt-4 aspect-[4/3] overflow-hidden border border-[#E5E5E5]">
+                        <EditorialImage
+                          basePath={project.imageBase}
+                          alt={`${project.title} responsive mobile website design preview`}
+                          width={800}
+                          height={600}
+                          sizes="300px"
+                          className="h-full w-full object-cover grayscale"
+                        />
+                      </div>
+                      <div className="mt-4 bg-[#080808] py-3 text-center text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
+                        {project.mockup.heroCta}
+                      </div>
+                      <div className="mt-4 space-y-2 border-t border-[#E5E5E5] pt-3">
+                        {project.mockup.highlights.map((h) => (
+                          <div key={h.label} className="flex justify-between text-[11px]">
+                            <span className="text-[#595959]">{h.label}</span>
+                            <span className="font-medium text-[#080808]">{h.value}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#E5E5E5] pt-5">
-                    {project.mockup.highlights.map((h) => (
-                      <div key={h.label}>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#595959]">
-                          {h.label}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-[#080808]">{h.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                )}
               </div>
-            ) : (
-              /* Mobile Device Frame */
-              <div className="w-full max-w-[330px] border-2 border-[#080808] bg-[#FFFFFF] p-4">
-                <div className="mx-auto mb-4 h-1 w-14 bg-[#E5E5E5]" aria-hidden="true" />
-                <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
-                  <span className="font-editorial text-sm tracking-wider text-[#080808]">
-                    {project.mockup.brandMark}
-                  </span>
-                  <span className="text-[9px] uppercase tracking-[0.18em] text-[#595959]">
-                    Menu
-                  </span>
-                </div>
-                <div className="mt-5">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-[#595959]">
-                    {project.mockup.heroEyebrow}
-                  </p>
-                  <h3 className="mt-2 font-editorial text-2xl leading-tight text-[#080808]">
-                    {project.mockup.heroTitle}
-                  </h3>
-                  <div className="mt-4 aspect-[4/3] overflow-hidden border border-[#E5E5E5]">
-                    <EditorialImage
-                      basePath={project.imageBase}
-                      alt={`${project.title} responsive mobile website design preview`}
-                      width={800}
-                      height={600}
-                      sizes="300px"
-                      className="h-full w-full object-cover grayscale"
-                    />
-                  </div>
-                  <div className="mt-4 bg-[#080808] py-3 text-center text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">
-                    {project.mockup.heroCta}
-                  </div>
-                  <div className="mt-4 space-y-2 border-t border-[#E5E5E5] pt-3">
-                    {project.mockup.highlights.map((h) => (
-                      <div key={h.label} className="flex justify-between text-[11px]">
-                        <span className="text-[#595959]">{h.label}</span>
-                        <span className="font-medium text-[#080808]">{h.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+            </div>
+          </section>
+        )}
 
       {/* Related Concept Projects & Next Project */}
-      <section className="bg-[#FFFFFF] py-16 sm:py-20">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col items-start justify-between gap-6 border-b border-[#E5E5E5] pb-10 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                Next Concept Showcase
-              </p>
-              <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
+      {relatedProjects.length > 0 && (
+        <section className="bg-[#FFFFFF] py-12 sm:py-20">
+          <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col items-start justify-between gap-6 border-b border-[#E5E5E5] pb-10 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
+                  {copy.nextConceptShowcase}
+                </p>
+                <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  to="/work"
+                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#E5E5E5] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808]"
+                >
+                  <span>{copy.backToAllWork}</span>
+                </Link>
+                <Link
+                  to={`/work/${nextProject.slug}`}
+                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#080808] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:bg-[#080808] hover:text-[#FFFFFF]"
+                >
+                  <span>View {nextProject.title}</span>
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/work"
-                className="inline-flex min-h-[48px] items-center gap-2 border border-[#E5E5E5] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808]"
-              >
-                <span>Back to All Work</span>
-              </Link>
-              <Link
-                to={`/work/${nextProject.slug}`}
-                className="inline-flex min-h-[48px] items-center gap-2 border border-[#080808] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:bg-[#080808] hover:text-[#FFFFFF]"
-              >
-                <span>View {nextProject.title}</span>
-                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {relatedProjects.map((rel) => (
-              <Link
-                key={rel.slug}
-                to={`/work/${rel.slug}`}
-                className="group flex flex-col justify-between border border-[#E5E5E5] p-5 transition-colors hover:border-[#080808]"
-              >
-                <div>
-                  <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                    {rel.category}
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {relatedProjects.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  to={`/work/${rel.slug}`}
+                  className="group flex flex-col justify-between border border-[#E5E5E5] p-5 transition-colors hover:border-[#080808]"
+                >
+                  <div>
+                    <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
+                      {rel.category}
+                    </span>
+                    <h3 className="mt-2 font-editorial text-xl text-[#080808]">{rel.title}</h3>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
+                    <span>View {rel.title}</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                    />
                   </span>
-                  <h3 className="mt-2 font-editorial text-xl text-[#080808]">{rel.title}</h3>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]">
-                  <span>View {rel.title}</span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                  />
-                </span>
-              </Link>
-            ))}
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <FinalCta />
     </div>

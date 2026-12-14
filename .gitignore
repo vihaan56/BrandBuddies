@@ -4,3 +4,7 @@ dist/
 .env
 .env.local
 .env.*.local
+/tmp/
+/output/
+.vercel/
+.DS_Store

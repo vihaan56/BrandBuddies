@@ -1,12 +1,11 @@
+import { Packages, Audit, Questions } from '../components/StudioSections';
+import { usePublicContent } from '../PublicContent';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ArrowButton from '../components/ArrowButton';
 import FinalCta from '../components/FinalCta';
-import { SERVICES, getServiceBySlug } from '../data/services';
-import { getProjectBySlug } from '../data/projects';
-import { getInsightBySlug } from '../data/insights';
 import {
   buildBreadcrumbSchema,
   buildOrganizationSchema,
@@ -15,6 +14,16 @@ import {
 } from '../utils/seoSchema';
 
 export default function ServicesPage() {
+  const {
+    studio,
+    identity,
+    SERVICES,
+    getServiceBySlug,
+    getProjectBySlug,
+    getInsightBySlug,
+    SITE_CONFIG,
+  } = usePublicContent();
+  const copy = studio.copyServices;
   const { slug } = useParams();
   const activeService = slug ? getServiceBySlug(slug) : null;
 
@@ -29,11 +38,11 @@ export default function ServicesPage() {
         />
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#595959]">404</p>
         <h1 className="mt-4 font-editorial text-4xl text-[#080808] sm:text-6xl">
-          Service Not Found
+          {copy.serviceNotFound}
         </h1>
         <div className="mt-8">
           <ArrowButton to="/services" variant="primary">
-            View All Services
+            {copy.viewAllServices}
           </ArrowButton>
         </div>
       </section>
@@ -49,15 +58,11 @@ export default function ServicesPage() {
     ];
 
     const relatedServices = SERVICES.filter((s) => s.slug !== activeService.slug);
-    const relatedProjects = (activeService.relatedProjects || [])
-      .map(getProjectBySlug)
-      .filter(Boolean);
-    const relatedInsights = (activeService.relatedInsights || [])
-      .map(getInsightBySlug)
-      .filter(Boolean);
+    const relatedProjects = (activeService.relatedProjects || []).map(getProjectBySlug).filter(Boolean);
+    const relatedInsights = (activeService.relatedInsights || []).map(getInsightBySlug).filter(Boolean);
 
     const serviceStructuredData = composeGraphSchema(
-      buildOrganizationSchema(),
+      buildOrganizationSchema(SITE_CONFIG),
       buildServiceSchema(activeService),
       buildBreadcrumbSchema(breadcrumbItems)
     );
@@ -65,9 +70,8 @@ export default function ServicesPage() {
     return (
       <div>
         <SeoHead
-          title={`${activeService.seoTitle} | Brand Buddies`}
-          rawTitle
-          description={activeService.seoDescription}
+          title={activeService.seoTitle || activeService.title}
+          description={activeService.seoDescription || activeService.summary}
           path={`/services/${activeService.slug}`}
           structuredData={serviceStructuredData}
         />
@@ -81,7 +85,7 @@ export default function ServicesPage() {
               className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#595959] transition-colors hover:text-[#080808]"
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              <span>All Services</span>
+              <span>{copy.allServices}</span>
             </Link>
 
             <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
@@ -89,7 +93,7 @@ export default function ServicesPage() {
                 <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
                   Service {activeService.number} &middot; India
                 </p>
-                <h1 className="mt-4 font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+                <h1 className="mt-4 font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
                   {activeService.title}
                 </h1>
               </div>
@@ -100,11 +104,11 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-20 sm:py-24">
+        <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-24">
           <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <h2 className="font-editorial text-3xl text-[#080808]">Core Deliverables</h2>
+                <h2 className="font-editorial text-3xl text-[#080808]">{copy.coreDeliverables}</h2>
                 <ul className="mt-6 space-y-4">
                   {activeService.deliverables.map((item) => (
                     <li
@@ -119,7 +123,7 @@ export default function ServicesPage() {
               </div>
 
               <div className="lg:col-span-6">
-                <h2 className="font-editorial text-3xl text-[#080808]">Execution Process</h2>
+                <h2 className="font-editorial text-3xl text-[#080808]">{copy.executionProcess}</h2>
                 <ol className="mt-6 space-y-4">
                   {activeService.process.map((step, idx) => (
                     <li
@@ -136,7 +140,7 @@ export default function ServicesPage() {
 
                 <div className="mt-8 border border-[#E5E5E5] bg-[#FFFFFF] p-7">
                   <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                    Intended Business Value
+                    {copy.intendedBusinessValue}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-[#080808] sm:text-base">
                     {activeService.businessValue}
@@ -170,15 +174,15 @@ export default function ServicesPage() {
         </section>
 
         {/* Related Portfolio Case Studies & Insights */}
-        <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-16 sm:py-20">
+        <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-20">
           <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                  Selected Concept Case Studies
+                  {copy.selectedConceptCaseStudies}
                 </p>
                 <h2 className="mt-3 font-editorial text-3xl text-[#080808]">
-                  Applied Portfolio Work
+                  {copy.appliedPortfolioWork}
                 </h2>
                 <div className="mt-6 space-y-4">
                   {relatedProjects.map((proj) => (
@@ -204,10 +208,10 @@ export default function ServicesPage() {
 
               <div className="lg:col-span-6">
                 <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                  Further Reading
+                  {copy.furtherReading}
                 </p>
                 <h2 className="mt-3 font-editorial text-3xl text-[#080808]">
-                  Related Insights &amp; Strategy Notes
+                  {copy.relatedInsightsStrategyNotes}
                 </h2>
                 <div className="mt-6 space-y-4">
                   {relatedInsights.map((article) => (
@@ -220,9 +224,7 @@ export default function ServicesPage() {
                         <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#595959]">
                           {article.category} &middot; {article.readTime}
                         </span>
-                        <h3 className="mt-1 font-editorial text-xl text-[#080808]">
-                          {article.title}
-                        </h3>
+                        <h3 className="mt-1 font-editorial text-xl text-[#080808]">{article.title}</h3>
                       </div>
                       <ArrowUpRight
                         aria-hidden="true"
@@ -237,7 +239,7 @@ export default function ServicesPage() {
             <div className="mt-14 border-t border-[#E5E5E5] pt-10">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="font-editorial text-2xl text-[#080808]">
-                  Explore Complementary Services
+                  {copy.exploreComplementaryServices}
                 </h2>
                 <Link
                   to="/services"
@@ -285,45 +287,49 @@ export default function ServicesPage() {
   ];
 
   const servicesOverviewLd = composeGraphSchema(
-    buildOrganizationSchema(),
+    buildOrganizationSchema(SITE_CONFIG),
     buildBreadcrumbSchema(overviewBreadcrumbs)
   );
 
   return (
     <div>
       <SeoHead
-        title="Digital Marketing, SEO & Website Design Services | Brand Buddies"
+        title={copy.metaTitle}
         rawTitle
-        description="Explore Brand Buddies digital marketing services in India: custom website development, search engine optimization (SEO), social media marketing, and branding."
+        description={copy.metaDescription}
         path="/services"
         structuredData={servicesOverviewLd}
       />
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-16 pt-14 sm:pb-24 sm:pt-20">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-9 pt-4 sm:pb-24 sm:pt-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <Breadcrumbs items={overviewBreadcrumbs} />
 
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-            Services &amp; Capabilities &middot; India
+            {copy.servicesCapabilitiesIndia}
           </p>
-          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
-            Website Development, SEO &amp; Digital Marketing Services.
+          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+            {copy.websiteDevelopmentSeoDigitalMarketing}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
-            Each service is structured for startups, entrepreneurs, and growing companies in India
-            — combining thoughtful website design, reliable engineering, and disciplined marketing
-            without inflated promises.
+            {copy.eachServiceIsStructuredFor}
           </p>
 
           {/* Quick Jump Anchors */}
-          <nav aria-label="Services index" className="mt-10 flex flex-wrap gap-3">
+          <nav
+            aria-label="Services index"
+            className="mt-6 grid gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-3"
+          >
             {SERVICES.map((service) => (
               <a
                 key={service.slug}
                 href={`#${service.slug}`}
-                className="inline-flex min-h-[44px] items-center border border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]"
+                className="inline-flex min-h-12 items-center justify-between gap-2 border border-[#E5E5E5] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.1em] sm:text-xs sm:tracking-[0.16em] text-[#080808] transition-colors hover:border-[#080808] hover:bg-[#080808] hover:text-[#FFFFFF]"
               >
-                {service.number} &mdash; {service.shortTitle}
+                <span>
+                  {service.number} &mdash; {service.shortTitle}
+                </span>
+                <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 rotate-135 sm:hidden" />
               </a>
             ))}
           </nav>
@@ -332,15 +338,13 @@ export default function ServicesPage() {
 
       <div className="divide-y divide-[#E5E5E5]">
         {SERVICES.map((service, idx) => {
-          const serviceProjects = (service.relatedProjects || [])
-            .map(getProjectBySlug)
-            .filter(Boolean);
+          const serviceProjects = (service.relatedProjects || []).map(getProjectBySlug).filter(Boolean);
 
           return (
             <section
               key={service.slug}
               id={service.slug}
-              className={`py-20 sm:py-24 ${idx % 2 === 1 ? 'bg-[#F5F4F0]' : 'bg-[#FFFFFF]'}`}
+              className={`scroll-mt-20 py-12 sm:py-24 ${idx % 2 === 1 ? 'bg-[#F5F4F0]' : 'bg-[#FFFFFF]'}`}
             >
               <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
                 <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
@@ -372,7 +376,7 @@ export default function ServicesPage() {
                     {serviceProjects.length > 0 && (
                       <div className="mt-8 border-t border-[#E5E5E5] pt-5">
                         <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#595959]">
-                          Relevant Case Studies
+                          {copy.relevantCaseStudies}
                         </p>
                         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
                           {serviceProjects.map((proj) => (
@@ -393,7 +397,7 @@ export default function ServicesPage() {
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
                     <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-7">
                       <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                        Deliverables
+                        {copy.deliverables}
                       </h3>
                       <ul className="mt-5 space-y-3 text-sm text-[#080808]">
                         {service.deliverables.map((item) => (
@@ -411,7 +415,7 @@ export default function ServicesPage() {
                     <div className="flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-7">
                       <div>
                         <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                          Process &amp; Value
+                          {copy.processValue}
                         </h3>
                         <ol className="mt-5 space-y-2.5 text-sm text-[#080808]">
                           {service.process.map((step, i) => (
@@ -434,6 +438,9 @@ export default function ServicesPage() {
         })}
       </div>
 
+      <Packages />
+      <Audit />
+      <Questions />
       <FinalCta />
     </div>
   );

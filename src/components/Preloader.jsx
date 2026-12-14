@@ -1,9 +1,11 @@
+import { usePublicContent } from '../PublicContent';
 import { useEffect, useState } from 'react';
 import BrandLogo from './BrandLogo';
 
 const SESSION_KEY = 'bb_preloader_shown';
 
 export default function Preloader() {
+  const { SITE_CONFIG } = usePublicContent();
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,7 +54,7 @@ export default function Preloader() {
           />
         </div>
         <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]/70">
-          Build. Grow. Get Noticed.
+          {SITE_CONFIG.tagline}
         </p>
       </div>
       <style>{`

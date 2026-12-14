@@ -1,4 +1,6 @@
-import { getDatabase } from './db/index.js';
+import { studioAdmin, publicView } from './routes/studio.js';
+import { searchFile } from './routes/searchFiles.js';
+import { DatabaseConfigError, getDatabase } from './db/index.js';
 import { HttpError, sendJson, verifyCsrf } from './middleware/http.js';
 import { handleAuthRoutes } from './routes/auth.js';
 import { handleCmsRoutes, handlePublicContentRoute } from './routes/cms.js';
@@ -20,6 +22,31 @@ export async function dispatchApiRequest(req, res, customDb = null) {
     verifyCsrf(req);
     const db = customDb || (await getDatabase());
     const apiPath = resolveApiPath(req);
+
+    if (apiPath.startsWith('/api/admin/studio/')) {
+      return sendJson(res,200,await studioAdmin(req,db,apiPath.slice('/api/admin/studio'.length)));
+    }
+    if (apiPath === '/api/public/view' && req.method === 'POST') {
+      await publicView(req,db);
+      return sendJson(res,200,{ ok:true });
+    }
+    if (apiPath.startsWith('/api/public/image/') && req.method === 'GET') {
+      const id = apiPath.split('/').pop().split('.')[0];
+      const asset = await db.get('SELECT mime,content FROM studio_images WHERE id=$1',[id]);
+      if (!asset) throw new HttpError(404,'MISSING','Image not found.');
+      res.setHeader('Content-Type',asset.mime);
+      res.setHeader('Cache-Control','public,max-age=86400');
+      return res.end(Buffer.from(asset.content,'base64'));
+    }
+
+    const file = apiPath.replace(/^\/api\/public\//, '/');
+    if (['/robots.txt', '/sitemap.xml'].includes(file) && ['GET', 'HEAD'].includes(req.method)) {
+      const { type, text } = await searchFile(db, file);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', type + '; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.end(req.method === 'HEAD' ? undefined : text);
+    }
 
     if (apiPath === '/api/public/content' && (req.method || 'GET').toUpperCase() === 'GET') {
       const result = await handlePublicContentRoute(db);
@@ -47,6 +74,13 @@ export async function dispatchApiRequest(req, res, customDb = null) {
 
     return sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'API route not found.' });
   } catch (err) {
+    if (err instanceof DatabaseConfigError) {
+      return sendJson(res, 503, {
+        ok: false,
+        code: err.code,
+        error: err.message,
+      });
+    }
     if (err instanceof HttpError) {
       return sendJson(res, err.status, {
         ok: false,

@@ -1,0 +1,109 @@
+import { sections } from '../shared/studio';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { CONTENT_SYNC_CHANNEL, CONTENT_SYNC_STORAGE_KEY } from './admin/api';
+import { SITE_CONFIG as defaults, getWhatsAppHref } from './config/site';
+import { PROJECTS } from './data/projects';
+import { SERVICES } from './data/services';
+import { INSIGHTS } from './data/insights';
+import { TEAM_MEMBERS } from './data/team';
+
+const Context = createContext(null);
+const fallback = { projects: PROJECTS, services: SERVICES, blogs: INSIGHTS, team: TEAM_MEMBERS };
+const categories = (items) => [
+  ...new Set(['All', ...items.map((item) => item.category).filter(Boolean)]),
+];
+const lookup = (items) => (slug) => items.find((item) => item.slug === slug);
+
+export function publicContent({ projects, services, blogs, team, settings, seo, studio = sections }) {
+  if (![projects, services, blogs, team].every(Array.isArray)) throw new Error('Invalid site content');
+  const site = { ...defaults, ...settings, defaultOgImage: seo?.ogImage || defaults.defaultOgImage };
+  if (site.headline === 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.')
+    site.headline = defaults.headline;
+  site.whatsappNumber = (site.whatsappNumber || '').replace(/\D/g, '');
+  for (const key of ['instagramUrl', 'linkedinUrl']) {
+    if (!/^https?:\/\//i.test(site[key])) site[key] = '';
+  }
+  if (!/^G-[A-Z0-9]+$/i.test(site.gaMeasurementId)) site.gaMeasurementId = '';
+  return {
+    studio,
+    identity: studio.identity,
+    PROCESS_STAGES: studio.process,
+    SITE_CONFIG: site,
+    seo,
+    SERVICES: services,
+    PROJECTS: projects,
+    INSIGHTS: blogs,
+    TEAM_MEMBERS: team.filter((member) => !member.isPlaceholder),
+    PROJECT_CATEGORIES: categories(projects),
+    CATEGORIES: categories(blogs),
+    getServiceBySlug: lookup(services),
+    getProjectBySlug: lookup(projects),
+    getInsightBySlug: lookup(blogs),
+    getWhatsAppHref: (message) => getWhatsAppHref(message, site),
+  };
+}
+
+export function usePublicContent() {
+  return useContext(Context);
+}
+
+export function PublicContentProvider({ children, loading }) {
+  const [value, setValue] = useState(null);
+  useEffect(() => {
+    let request, timer, channel, previous;
+    async function refresh() {
+      request?.abort();
+      const current = (request = new AbortController());
+      const timeout = setTimeout(() => current.abort(), 8000);
+      try {
+        const response = await fetch('/api/public/content', {
+          cache: 'no-store',
+          signal: current.signal,
+        });
+        if (!response.ok) throw new Error('Content unavailable');
+        const { syncedAt, ...data } = await response.json();
+        const signature = JSON.stringify(data);
+        if (!current.signal.aborted && signature !== previous) {
+          setValue(publicContent(data));
+          previous = signature;
+        }
+      } catch {
+        // Keep the last successful snapshot, including intentionally empty lists.
+        if (request === current) setValue((old) => old ?? publicContent(fallback));
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 100);
+    }
+    function storage(event) {
+      if (event.key === CONTENT_SYNC_STORAGE_KEY) schedule();
+    }
+    try {
+      channel = new BroadcastChannel(CONTENT_SYNC_CHANNEL);
+      channel.onmessage = schedule;
+    } catch {
+      /* Storage and focus events remain available. */
+    }
+    window.addEventListener('storage', storage);
+    window.addEventListener('focus', schedule);
+    window.addEventListener('bb:content-sync', schedule);
+    const poll = setInterval(() => {
+      if (!document.hidden) schedule();
+    }, 60000);
+    refresh();
+    return () => {
+      clearTimeout(timer);
+      clearInterval(poll);
+      request?.abort();
+      request = null;
+      channel?.close();
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('focus', schedule);
+      window.removeEventListener('bb:content-sync', schedule);
+    };
+  }, []);
+  return value ? <Context.Provider value={value}>{children}</Context.Provider> : loading;
+}

@@ -6,6 +6,13 @@ import { seedInitialData } from './seed.js';
 
 const { Pool } = pg;
 
+export class DatabaseConfigError extends Error {
+  constructor(message) {
+    super(message);
+    this.code = 'DATABASE_NOT_CONFIGURED';
+  }
+}
+
 function translateSqlForSqlite(sql, params = []) {
   const orderedParams = [];
   const translatedSql = sql.replace(/\$(\d+)/g, (_, numStr) => {
@@ -27,6 +34,7 @@ async function createSqliteAdapter(sqlitePath) {
 
   const adapter = {
     dialect: 'sqlite',
+    persistent: sqlitePath !== ':memory:',
     async exec(sql) {
       raw.exec(sql);
     },
@@ -79,6 +87,7 @@ async function createPostgresAdapter(connectionString) {
 
   const makeRunner = (client) => ({
     dialect: 'postgres',
+    persistent: true,
     async exec(sql) {
       await client.query(sql);
     },
@@ -128,10 +137,24 @@ async function createPostgresAdapter(connectionString) {
 let cachedDbPromise = null;
 
 export async function createDatabase(options = {}) {
-  const databaseUrl = options.databaseUrl ?? process.env.DATABASE_URL;
+  const databaseUrl =
+    options.databaseUrl ??
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_URL ??
+    process.env.POSTGRES_PRISMA_URL;
+
   if (databaseUrl && databaseUrl.trim() !== '') {
     return createPostgresAdapter(databaseUrl.trim());
   }
+
+  const isVercelServerless =
+    Boolean(process.env.VERCEL || process.env.VERCEL_ENV) && !options.sqlitePath;
+  if (isVercelServerless) {
+    throw new DatabaseConfigError(
+      'DATABASE_URL (or POSTGRES_URL) is not configured in Vercel Environment Variables. Serverless local disk is ephemeral; configure a PostgreSQL database (Neon, Supabase, or Vercel Postgres) so Admin changes persist and sync to the public website.',
+    );
+  }
+
   const sqlitePath =
     options.sqlitePath ??
     process.env.SQLITE_PATH ??
@@ -141,7 +164,10 @@ export async function createDatabase(options = {}) {
 
 export function getDatabase() {
   if (!cachedDbPromise) {
-    cachedDbPromise = createDatabase();
+    cachedDbPromise = createDatabase().catch((err) => {
+      cachedDbPromise = null;
+      throw err;
+    });
   }
   return cachedDbPromise;
 }

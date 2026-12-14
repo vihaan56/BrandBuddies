@@ -1,3 +1,4 @@
+import { publicStudio } from './studio.js';
 import crypto from 'node:crypto';
 import { userHasPermission } from '../../shared/rbac.js';
 import {
@@ -138,7 +139,7 @@ function formatSettings(row, includeIntegrations = false) {
   const base = {
     brandName: row.brand_name,
     tagline: row.tagline,
-    headline: row.headline,
+    headline: row.headline === 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.' ? 'We Build Websites & Marketing Campaigns That Grow Your Business.' : row.headline,
     location: row.location,
     email: row.email,
     phoneDisplay: row.phone_display,
@@ -157,17 +158,26 @@ function formatSettings(row, includeIntegrations = false) {
 
 export async function handlePublicContentRoute(db) {
   const [blogs, projects, team, services, seo, settings] = await Promise.all([
-    db.all(`SELECT * FROM cms_blogs WHERE status = 'published' ORDER BY created_at ASC`),
-    db.all(`SELECT * FROM cms_projects WHERE status = 'published' ORDER BY created_at ASC`),
-    db.all(`SELECT * FROM cms_team ORDER BY sort_order ASC, member_index ASC`),
-    db.all(`SELECT * FROM cms_services WHERE status = 'published' ORDER BY number ASC`),
+    db.all(
+      `SELECT * FROM cms_blogs WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC, created_at DESC`,
+    ),
+    db.all(
+      `SELECT * FROM cms_projects WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC, created_at DESC`,
+    ),
+    db.all(`SELECT * FROM cms_team WHERE is_placeholder = 0 ORDER BY sort_order ASC, member_index ASC`),
+    db.all(`SELECT * FROM cms_services WHERE status = 'published' ORDER BY number ASC, created_at ASC`),
     db.get(`SELECT * FROM cms_seo WHERE id = 'global'`),
     db.get(`SELECT * FROM cms_settings WHERE id = 'global'`),
   ]);
 
+  const studio = await publicStudio(db);
+  const realProjects = new Set(projects.filter(p=>!/concept/i.test(p.status_label)).map(p=>p.slug));
+  studio.results = studio.results.filter(r=>realProjects.has(r.projectSlug));
   return {
     status: 200,
     body: {
+      studio,
+      syncedAt: new Date().toISOString(),
       blogs: blogs.map(formatBlog),
       projects: projects.map(formatProject),
       team: team.map(formatTeamMember),
@@ -187,7 +197,7 @@ export async function handleCmsRoutes(req, res, db, path) {
   // ========================
   if (path === '/summary' && method === 'GET') {
     const ctx = await authenticateRequest(req, db);
-    const [blogs, projects, team, services, media, users] = await Promise.all([
+    const [blogs, projects, team, services, media, users, enquiries] = await Promise.all([
       userHasPermission(ctx.user, 'blog.view')
         ? db.get(`SELECT COUNT(*) AS count FROM cms_blogs`)
         : null,
@@ -206,12 +216,20 @@ export async function handleCmsRoutes(req, res, db, path) {
       userHasPermission(ctx.user, 'users.view')
         ? db.get(`SELECT COUNT(*) AS count FROM users`)
         : null,
+      userHasPermission(ctx.user,'studio.crm')
+        ? db.get("SELECT COUNT(*) AS count FROM studio_records WHERE kind='enquiries'")
+        : null,
     ]);
 
     return {
       status: 200,
       body: {
+        storage: {
+          dialect: db.dialect || 'unknown',
+          persistent: Boolean(db.persistent),
+        },
         counts: {
+          enquiries: enquiries ? Number(enquiries.count) : null,
           blogs: blogs ? Number(blogs.count) : null,
           projects: projects ? Number(projects.count) : null,
           team: team ? Number(team.count) : null,
@@ -350,9 +368,10 @@ export async function handleCmsRoutes(req, res, db, path) {
     await db.run(
       `UPDATE cms_blogs
        SET title = $1, category = $2, read_time = $3, published_label = $4, excerpt = $5,
-           body_json = $6, seo_title = $7, seo_description = $8, status = $9,
-           published_at = $10, updated_by = $11, updated_at = $12
-       WHERE id = $13`,
+           body_json = $6, seo_title = $7, seo_description = $8, related_service_slug = $9,
+           related_project_slugs_json = $10, status = $11, published_at = $12,
+           updated_by = $13, updated_at = $14
+       WHERE id = $15`,
       [
         body?.title !== undefined ? String(body.title).trim() : existing.title,
         body?.category !== undefined ? String(body.category).trim() : existing.category,
@@ -366,6 +385,12 @@ export async function handleCmsRoutes(req, res, db, path) {
         body?.seoDescription !== undefined
           ? String(body.seoDescription).trim()
           : existing.seo_description,
+        body?.relatedServiceSlug !== undefined
+          ? String(body.relatedServiceSlug).trim()
+          : existing.related_service_slug,
+        body?.relatedProjectSlugs !== undefined
+          ? JSON.stringify(Array.isArray(body.relatedProjectSlugs) ? body.relatedProjectSlugs : [])
+          : existing.related_project_slugs_json,
         nextStatus,
         publishedAt,
         ctx.user.id,
@@ -474,6 +499,18 @@ export async function handleCmsRoutes(req, res, db, path) {
 
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const defaultMockup = {
+      brandMark: title.toUpperCase().slice(0, 16),
+      navItems: ['Overview', 'Work', 'Services', 'Contact'],
+      heroEyebrow: String(body?.category || 'CASE STUDY').toUpperCase(),
+      heroTitle: title,
+      heroCta: 'Start a Project',
+      highlights: [
+        { label: 'Location', value: String(body?.location || 'India').trim() },
+        { label: 'Status', value: String(body?.statusLabel || 'Concept Showcase').trim() },
+      ],
+    };
+
     await db.run(
       `INSERT INTO cms_projects (
         id, slug, title, category, status_label, year, location, image_base, image_alt,
@@ -496,7 +533,11 @@ export async function handleCmsRoutes(req, res, db, path) {
         JSON.stringify(Array.isArray(body?.objectives) ? body.objectives : []),
         JSON.stringify(Array.isArray(body?.servicesDelivered) ? body.servicesDelivered : []),
         JSON.stringify(Array.isArray(body?.technologies) ? body.technologies : []),
-        JSON.stringify(body?.mockup || {}),
+        JSON.stringify(
+          body?.mockup && typeof body.mockup === 'object' && Object.keys(body.mockup).length > 0
+            ? body.mockup
+            : defaultMockup,
+        ),
         String(body?.seoTitle || '').trim(),
         String(body?.seoDescription || '').trim(),
         status,
@@ -549,16 +590,35 @@ export async function handleCmsRoutes(req, res, db, path) {
     await db.run(
       `UPDATE cms_projects
        SET title = $1, category = $2, status_label = $3, year = $4, location = $5,
-           summary = $6, seo_title = $7, seo_description = $8, status = $9,
-           published_at = $10, updated_by = $11, updated_at = $12
-       WHERE id = $13`,
+           image_base = $6, image_alt = $7, summary = $8, service_slugs_json = $9,
+           objectives_json = $10, services_delivered_json = $11, technologies_json = $12,
+           mockup_json = $13, seo_title = $14, seo_description = $15, status = $16,
+           published_at = $17, updated_by = $18, updated_at = $19
+       WHERE id = $20`,
       [
         body?.title !== undefined ? String(body.title).trim() : existing.title,
         body?.category !== undefined ? String(body.category).trim() : existing.category,
         body?.statusLabel !== undefined ? String(body.statusLabel).trim() : existing.status_label,
         body?.year !== undefined ? String(body.year).trim() : existing.year,
         body?.location !== undefined ? String(body.location).trim() : existing.location,
+        body?.imageBase !== undefined ? String(body.imageBase).trim() : existing.image_base,
+        body?.imageAlt !== undefined ? String(body.imageAlt).trim() : existing.image_alt,
         body?.summary !== undefined ? String(body.summary).trim() : existing.summary,
+        body?.serviceSlugs !== undefined
+          ? JSON.stringify(Array.isArray(body.serviceSlugs) ? body.serviceSlugs : [])
+          : existing.service_slugs_json,
+        body?.objectives !== undefined
+          ? JSON.stringify(Array.isArray(body.objectives) ? body.objectives : [])
+          : existing.objectives_json,
+        body?.servicesDelivered !== undefined
+          ? JSON.stringify(Array.isArray(body.servicesDelivered) ? body.servicesDelivered : [])
+          : existing.services_delivered_json,
+        body?.technologies !== undefined
+          ? JSON.stringify(Array.isArray(body.technologies) ? body.technologies : [])
+          : existing.technologies_json,
+        body?.mockup !== undefined
+          ? JSON.stringify(body.mockup && typeof body.mockup === 'object' ? body.mockup : {})
+          : existing.mockup_json,
         body?.seoTitle !== undefined ? String(body.seoTitle).trim() : existing.seo_title,
         body?.seoDescription !== undefined
           ? String(body.seoDescription).trim()
@@ -760,6 +820,7 @@ export async function handleCmsRoutes(req, res, db, path) {
       body?.name !== undefined ||
       body?.role !== undefined ||
       body?.bio !== undefined ||
+      body?.serviceSlug !== undefined || body?.serviceLabel !== undefined ||
       body?.isPlaceholder !== undefined;
 
     if (photoTouched) {
@@ -846,6 +907,7 @@ export async function handleCmsRoutes(req, res, db, path) {
     const title = String(body?.title || '').trim();
     if (!title) throw new HttpError(422, 'INVALID_TITLE', 'Service title is required.');
     const slug = slugify(body?.slug || title);
+    if (!slug) throw new HttpError(422,'INVALID_SLUG','Use a title with letters or numbers.');
 
     if (body?.seoTitle || body?.seoDescription) {
       await requirePermission(ctx, 'services.manage_seo', db, req, 'services');
@@ -933,18 +995,35 @@ export async function handleCmsRoutes(req, res, db, path) {
     const now = new Date().toISOString();
     await db.run(
       `UPDATE cms_services
-       SET title = $1, short_title = $2, summary = $3, intro = $4,
-           business_value = $5, seo_title = $6, seo_description = $7,
-           status = $8, updated_by = $9, updated_at = $10
-       WHERE id = $11`,
+       SET number = $1, title = $2, short_title = $3, summary = $4, intro = $5,
+           deliverables_json = $6, process_json = $7, business_value = $8,
+           technologies_json = $9, related_projects_json = $10, related_insights_json = $11,
+           seo_title = $12, seo_description = $13, status = $14, updated_by = $15, updated_at = $16
+       WHERE id = $17`,
       [
+        body?.number !== undefined ? String(body.number).trim() : existing.number,
         body?.title !== undefined ? String(body.title).trim() : existing.title,
         body?.shortTitle !== undefined ? String(body.shortTitle).trim() : existing.short_title,
         body?.summary !== undefined ? String(body.summary).trim() : existing.summary,
         body?.intro !== undefined ? String(body.intro).trim() : existing.intro,
+        body?.deliverables !== undefined
+          ? JSON.stringify(Array.isArray(body.deliverables) ? body.deliverables : [])
+          : existing.deliverables_json,
+        body?.process !== undefined
+          ? JSON.stringify(Array.isArray(body.process) ? body.process : [])
+          : existing.process_json,
         body?.businessValue !== undefined
           ? String(body.businessValue).trim()
           : existing.business_value,
+        body?.technologies !== undefined
+          ? JSON.stringify(Array.isArray(body.technologies) ? body.technologies : [])
+          : existing.technologies_json,
+        body?.relatedProjects !== undefined
+          ? JSON.stringify(Array.isArray(body.relatedProjects) ? body.relatedProjects : [])
+          : existing.related_projects_json,
+        body?.relatedInsights !== undefined
+          ? JSON.stringify(Array.isArray(body.relatedInsights) ? body.relatedInsights : [])
+          : existing.related_insights_json,
         body?.seoTitle !== undefined ? String(body.seoTitle).trim() : existing.seo_title,
         body?.seoDescription !== undefined
           ? String(body.seoDescription).trim()
@@ -1009,13 +1088,25 @@ export async function handleCmsRoutes(req, res, db, path) {
     await requirePermission(ctx, 'media.upload', db, req, 'media');
     const body = await parseJsonBody(req);
     const title = String(body?.title || '').trim();
-    const url = String(body?.url || '').trim();
+    const id = crypto.randomUUID();
+    const upload = body?.content;
+    let url = String(body?.url || '').trim();
+    if (upload) {
+      const bytes = Buffer.from(String(upload), 'base64');
+      const type = bytes.subarray(0,3).toString('hex') === 'ffd8ff' ? 'jpeg' :
+        bytes.subarray(0,8).toString('hex') === '89504e470d0a1a0a' ? 'png' :
+        bytes.toString('ascii',0,4) === 'RIFF' && bytes.toString('ascii',8,12) === 'WEBP' ? 'webp' : null;
+      if (!type || bytes.length > 720000) throw new HttpError(422,'INVALID_IMAGE','Choose a JPEG, WebP or PNG up to 720 KB.');
+      body.mimeType = 'image/' + type;
+      body.bytes = bytes.length;
+      url = '/api/public/image/' + id + '.' + type;
+    }
     if (!title || !url) {
       throw new HttpError(422, 'INVALID_MEDIA', 'Title and asset URL are required.');
     }
-    const id = crypto.randomUUID();
     const now = new Date().toISOString();
-    await db.run(
+    await db.transaction(async tx => {
+    await tx.run(
       `INSERT INTO cms_media (id, title, url, alt_text, category, mime_type, bytes, uploaded_by, created_at, updated_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
@@ -1031,6 +1122,8 @@ export async function handleCmsRoutes(req, res, db, path) {
         now,
       ],
     );
+      if (upload) await tx.run('INSERT INTO studio_images(id,mime,content) VALUES($1,$2,$3)',[id,body.mimeType,upload]);
+    });
     await recordAudit(db, {
       actorUserId: ctx.user.id,
       actorEmail: ctx.user.email,

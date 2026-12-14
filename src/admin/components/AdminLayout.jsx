@@ -28,6 +28,11 @@ export default function AdminLayout() {
 
   const navItems = [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, show: true, end: true },
+    { to: '/admin/pages', label: 'Pages & branding', icon: Globe, show: can('settings.edit') },
+    { to: '/admin/packages', label: 'Packages', icon: Briefcase, show: can('settings.edit') },
+    { to: '/admin/proof', label: 'Reviews & results', icon: UserCheck, show: can('settings.edit') },
+    { to: '/admin/crm', label: 'Enquiries & clients', icon: Users, show: can('studio.crm') },
+    { to: '/admin/analytics', label: 'Analytics', icon: LayoutDashboard, show: can('studio.analytics') },
     {
       to: '/admin/users',
       label: 'Users & Permissions',

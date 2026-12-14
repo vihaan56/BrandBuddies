@@ -8,7 +8,7 @@ export default function Breadcrumbs({ items = [] }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
+    <nav aria-label="Breadcrumb" className="mb-3 sm:mb-6">
       <ol className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#595959]">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
@@ -27,7 +27,7 @@ export default function Breadcrumbs({ items = [] }) {
                 ) : (
                   <Link
                     to={item.to}
-                    className="bb-link-underline inline-flex min-h-[32px] items-center transition-colors hover:text-[#080808]"
+                    className="bb-link-underline inline-flex min-h-11 items-center transition-colors hover:text-[#080808]"
                   >
                     {item.label}
                   </Link>

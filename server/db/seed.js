@@ -17,15 +17,19 @@ export async function seedInitialData(db) {
     if (!existing) {
       await db.run(
         `INSERT INTO role_templates (role_key, label, description, permissions_json, updated_by, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (role_key) DO NOTHING`,
         [tpl.key, tpl.label, tpl.description, JSON.stringify(tpl.permissions), 'system', now],
       );
     }
   }
 
+  // Settings are created last on first setup. Preserve collections emptied by editors.
+  const settingsRow = await db.get('SELECT id FROM cms_settings WHERE id = $1', ['global']);
+
   // 2. Seed initial blogs from INSIGHTS if empty
   const blogCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_blogs');
-  if (Number(blogCountRow?.count || 0) === 0) {
+  if (!settingsRow && Number(blogCountRow?.count || 0) === 0) {
     for (const item of INSIGHTS) {
       await db.run(
         `INSERT INTO cms_blogs (
@@ -58,7 +62,7 @@ export async function seedInitialData(db) {
 
   // 3. Seed initial projects from PROJECTS if empty
   const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');
-  if (Number(projectCountRow?.count || 0) === 0) {
+  if (!settingsRow && Number(projectCountRow?.count || 0) === 0) {
     for (const p of PROJECTS) {
       await db.run(
         `INSERT INTO cms_projects (
@@ -97,7 +101,7 @@ export async function seedInitialData(db) {
 
   // 4. Seed initial team members if empty
   const teamCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_team');
-  if (Number(teamCountRow?.count || 0) === 0) {
+  if (!settingsRow && Number(teamCountRow?.count || 0) === 0) {
     for (let i = 0; i < TEAM_MEMBERS.length; i++) {
       const m = TEAM_MEMBERS[i];
       await db.run(
@@ -127,7 +131,7 @@ export async function seedInitialData(db) {
 
   // 5. Seed initial services if empty
   const serviceCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_services');
-  if (Number(serviceCountRow?.count || 0) === 0) {
+  if (!settingsRow && Number(serviceCountRow?.count || 0) === 0) {
     for (const s of SERVICES) {
       await db.run(
         `INSERT INTO cms_services (
@@ -162,7 +166,7 @@ export async function seedInitialData(db) {
 
   // 6. Seed initial media assets if empty
   const mediaCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_media');
-  if (Number(mediaCountRow?.count || 0) === 0) {
+  if (!settingsRow && Number(mediaCountRow?.count || 0) === 0) {
     const assets = [
       {
         title: 'Studio Hero Architecture',
@@ -240,7 +244,6 @@ export async function seedInitialData(db) {
   }
 
   // 8. Seed Website Settings if empty
-  const settingsRow = await db.get('SELECT id FROM cms_settings WHERE id = $1', ['global']);
   if (!settingsRow) {
     await db.run(
       `INSERT INTO cms_settings (
@@ -252,7 +255,7 @@ export async function seedInitialData(db) {
         'global',
         'Brand Buddies',
         'Build. Grow. Get Noticed.',
-        'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.',
+        'We Build Websites & Marketing Campaigns That Grow Your Business.',
         'India',
         'hello.brandbuddies@gmail.com',
         process.env.VITE_PHONE_DISPLAY || '',

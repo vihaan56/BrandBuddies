@@ -2,6 +2,12 @@
  * Responsive image element using pre-generated WebP + JPG assets with explicit dimensions
  * to prevent Cumulative Layout Shift (CLS) and optimize LCP vs lazy loading.
  */
+export function imageSource(path) {
+  return /^(https?:)?\/\//i.test(path) || /\.[a-z0-9]+(?:[?#]|$)/i.test(path)
+    ? path
+    : path + '-1400.jpg';
+}
+
 export default function EditorialImage({
   basePath,
   alt,
@@ -11,16 +17,20 @@ export default function EditorialImage({
   priority = false,
   className = 'w-full h-full object-cover',
 }) {
+  const src = imageSource(basePath);
+  const responsive = src !== basePath;
   return (
     <picture className="block h-full w-full">
-      <source
-        type="image/webp"
-        srcSet={`${basePath}-800.webp 800w, ${basePath}-1400.webp 1400w`}
-        sizes={sizes}
-      />
+      {responsive && (
+        <source
+          type="image/webp"
+          srcSet={`${basePath}-800.webp 800w, ${basePath}-1400.webp 1400w`}
+          sizes={sizes}
+        />
+      )}
       <img
-        src={`${basePath}-1400.jpg`}
-        srcSet={`${basePath}-800.jpg 800w, ${basePath}-1400.jpg 1400w`}
+        src={src}
+        srcSet={responsive ? `${basePath}-800.jpg 800w, ${src} 1400w` : undefined}
         sizes={sizes}
         alt={alt}
         width={width}

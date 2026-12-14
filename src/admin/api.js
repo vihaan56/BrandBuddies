@@ -7,6 +7,33 @@ export class ApiError extends Error {
   }
 }
 
+export const CONTENT_SYNC_CHANNEL = 'bb-content-sync';
+export const CONTENT_SYNC_STORAGE_KEY = 'bb_content_synced_at';
+
+export function broadcastContentSync(url) {
+  if (typeof window === 'undefined') return;
+  const payload = { at: Date.now(), source: url };
+  try {
+    if ('BroadcastChannel' in window) {
+      const ch = new BroadcastChannel(CONTENT_SYNC_CHANNEL);
+      ch.postMessage(payload);
+      ch.close();
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    window.localStorage?.setItem(CONTENT_SYNC_STORAGE_KEY, String(payload.at));
+  } catch {
+    // ignore
+  }
+  try {
+    window.dispatchEvent(new CustomEvent('bb:content-sync', { detail: payload }));
+  } catch {
+    // ignore
+  }
+}
+
 export async function apiRequest(url, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const headers = {
@@ -25,6 +52,7 @@ export async function apiRequest(url, options = {}) {
     headers,
     body,
     credentials: 'include',
+    cache: 'no-store',
   });
 
   const text = await res.text();
@@ -44,6 +72,10 @@ export async function apiRequest(url, options = {}) {
       data.error || `Request failed (${res.status})`,
       data,
     );
+  }
+
+  if (method !== 'GET' && url.startsWith('/api/admin/')) {
+    broadcastContentSync(url);
   }
 
   return data;

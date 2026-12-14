@@ -208,7 +208,7 @@ export const SCHEMA_STATEMENTS = [
     id TEXT PRIMARY KEY,
     brand_name TEXT NOT NULL DEFAULT 'Brand Buddies',
     tagline TEXT NOT NULL DEFAULT 'Build. Grow. Get Noticed.',
-    headline TEXT NOT NULL DEFAULT 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.',
+    headline TEXT NOT NULL DEFAULT 'We Build Websites & Marketing Campaigns That Grow Your Business.',
     location TEXT NOT NULL DEFAULT 'India',
     email TEXT NOT NULL DEFAULT 'hello.brandbuddies@gmail.com',
     phone_display TEXT NOT NULL DEFAULT '',
@@ -220,5 +220,21 @@ export const SCHEMA_STATEMENTS = [
     integrations_json TEXT NOT NULL DEFAULT '{}',
     updated_by TEXT,
     updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS studio_sections (
+    name TEXT PRIMARY KEY, data TEXT NOT NULL, revision TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS studio_records (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL, data TEXT NOT NULL,
+    slot TEXT UNIQUE, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS studio_kind_date ON studio_records(kind, created_at)`,
+  `CREATE TABLE IF NOT EXISTS studio_views (
+    day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL,
+    PRIMARY KEY(day, page)
+  )`,
+  `CREATE TABLE IF NOT EXISTS studio_images (
+    id TEXT PRIMARY KEY REFERENCES cms_media(id) ON DELETE CASCADE,
+    mime TEXT NOT NULL, content TEXT NOT NULL
   )`,
 ];

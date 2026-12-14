@@ -7,21 +7,21 @@ export function toAbsoluteUrl(path = '/') {
   return `${SITE_CONFIG.siteUrl}${normalized === '/' ? '/' : normalized}`;
 }
 
-export function buildOrganizationSchema() {
-  const sameAs = [SITE_CONFIG.instagramUrl, SITE_CONFIG.linkedinUrl].filter(
+export function buildOrganizationSchema(site = SITE_CONFIG) {
+  const sameAs = [site.instagramUrl, site.linkedinUrl].filter(
     (url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim())
   );
 
   const schema = {
     '@type': ['Organization', 'ProfessionalService'],
-    '@id': `${SITE_CONFIG.siteUrl}/#organization`,
-    name: SITE_CONFIG.brandName,
-    url: `${SITE_CONFIG.siteUrl}/`,
+    '@id': `${site.siteUrl}/#organization`,
+    name: site.brandName,
+    url: `${site.siteUrl}/`,
     logo: toAbsoluteUrl('/icon-512.png'),
-    image: toAbsoluteUrl(SITE_CONFIG.defaultOgImage),
+    image: toAbsoluteUrl(site.defaultOgImage),
     description:
       'Independent digital marketing agency and website development company in India helping small businesses, startups, and growing companies build, rank, and get noticed.',
-    email: SITE_CONFIG.email,
+    email: site.email,
     areaServed: {
       '@type': 'Country',
       name: 'India',
@@ -44,15 +44,15 @@ export function buildOrganizationSchema() {
   return schema;
 }
 
-export function buildWebSiteSchema() {
+export function buildWebSiteSchema(site = SITE_CONFIG) {
   return {
     '@type': 'WebSite',
-    '@id': `${SITE_CONFIG.siteUrl}/#website`,
-    url: `${SITE_CONFIG.siteUrl}/`,
-    name: SITE_CONFIG.brandName,
+    '@id': `${site.siteUrl}/#website`,
+    url: `${site.siteUrl}/`,
+    name: site.brandName,
     inLanguage: 'en-IN',
     publisher: {
-      '@id': `${SITE_CONFIG.siteUrl}/#organization`,
+      '@id': `${site.siteUrl}/#organization`,
     },
   };
 }
@@ -87,7 +87,7 @@ export function buildServiceSchema(service) {
   };
 }
 
-export function buildArticleSchema(article) {
+export function buildArticleSchema(article, site = SITE_CONFIG) {
   return {
     '@type': 'Article',
     '@id': `${toAbsoluteUrl(`/insights/${article.slug}`)}#article`,
@@ -95,16 +95,16 @@ export function buildArticleSchema(article) {
     description: article.excerpt,
     articleSection: article.category,
     inLanguage: 'en-IN',
-    image: toAbsoluteUrl(SITE_CONFIG.defaultOgImage),
+    image: toAbsoluteUrl(site.defaultOgImage),
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': toAbsoluteUrl(`/insights/${article.slug}`),
     },
     author: {
-      '@id': `${SITE_CONFIG.siteUrl}/#organization`,
+      '@id': `${site.siteUrl}/#organization`,
     },
     publisher: {
-      '@id': `${SITE_CONFIG.siteUrl}/#organization`,
+      '@id': `${site.siteUrl}/#organization`,
     },
   };
 }

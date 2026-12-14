@@ -1,3 +1,4 @@
+import StudioPage from './pages/StudioPage';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import AdminLayout from './components/AdminLayout';
@@ -63,6 +64,11 @@ export default function AdminRoutes() {
           }
         >
           <Route index element={<AdminOverviewPage />} />
+          <Route path="pages" element={<RequireModulePermission anyOf={['settings.edit']}><StudioPage key="pages" group="pages" /></RequireModulePermission>} />
+          <Route path="packages" element={<RequireModulePermission anyOf={['settings.edit']}><StudioPage key="packages" group="packages" /></RequireModulePermission>} />
+          <Route path="proof" element={<RequireModulePermission anyOf={['settings.edit']}><StudioPage key="proof" group="proof" /></RequireModulePermission>} />
+          <Route path="crm" element={<RequireModulePermission anyOf={['studio.crm']}><StudioPage key="crm" group="crm" /></RequireModulePermission>} />
+          <Route path="analytics" element={<RequireModulePermission anyOf={['studio.analytics']}><StudioPage key="analytics" group="analytics" /></RequireModulePermission>} />
           <Route
             path="users"
             element={

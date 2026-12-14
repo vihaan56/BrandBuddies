@@ -91,7 +91,7 @@
   }
 }
 
-/* Form validation after interaction (:user-invalid + fallback class) */
+/* Use the same validation state as the field messages, including after a successful reset. */
 .bb-field-control {
   font: inherit;
   font-size: max(1rem, 1em);
@@ -99,22 +99,9 @@
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.bb-field-control:is(:user-invalid, .user-invalid-fallback) {
+.bb-field-control[aria-invalid="true"] {
   border-color: #B91C1C;
   background-color: #FEF2F2;
-}
-
-.bb-field-error {
-  display: none;
-  color: #B91C1C;
-  font-size: 0.8125rem;
-  margin-top: 0.375rem;
-}
-
-.bb-field-control:is(:user-invalid, .user-invalid-fallback) + .bb-field-error {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 
 /* Modern Web Guidance: Dialog scroll containment & responsive data table */
@@ -201,5 +188,34 @@ dialog::backdrop {
   .bb-link-underline[aria-current="page"]::after {
     transform: scaleX(1);
     transform-origin: left center;
+  }
+}
+
+/* Public content can include long CMS titles, email addresses and service names. */
+.bb-public {
+  overflow-wrap: anywhere;
+}
+.bb-public :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+.bb-public .bb-field-control {
+  min-width: 0;
+  scroll-margin-block: 6rem;
+}
+.bb-public select {
+  text-overflow: ellipsis;
+}
+html:has(#mobile-nav-dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 39.999rem) {
+  .bb-public main p {
+    text-wrap: pretty;
+  }
+  .bb-public main :is(button, a) {
+    touch-action: manipulation;
+  }
+  .bb-public main h1.text-4xl {
+    font-size: clamp(1.875rem, 9vw, 2.5rem);
   }
 }

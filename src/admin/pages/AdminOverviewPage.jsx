@@ -17,14 +17,23 @@ import { useAuth } from '../AuthContext';
 export default function AdminOverviewPage() {
   const { user, can, isSuperAdmin } = useAuth();
   const [counts, setCounts] = useState(null);
+  const [storage, setStorage] = useState(null);
 
   useEffect(() => {
     apiRequest('/api/admin/summary')
-      .then((data) => setCounts(data.counts || {}))
+      .then((data) => {
+        setCounts(data.counts || {});
+        setStorage(data.storage || null);
+      })
       .catch(() => setCounts({}));
   }, []);
 
   const cards = [
+    {label:'Enquiries & clients',count:counts?.enquiries,to:'/admin/crm',icon:Users,show:can('studio.crm')},
+    {label:'Pages & branding',count:'Edit',to:'/admin/pages',icon:FileText,show:can('settings.edit')},
+    {label:'Service packages',count:'Review',to:'/admin/packages',icon:Briefcase,show:can('settings.edit')},
+    {label:'Reviews & results',count:'Edit',to:'/admin/proof',icon:UserCheck,show:can('settings.edit')},
+    {label:'Traffic & enquiries',count:'Analytics',to:'/admin/analytics',icon:ArrowRight,show:can('studio.analytics')},
     {
       label: 'Users & Employees',
       count: counts?.users,
@@ -85,6 +94,15 @@ export default function AdminOverviewPage() {
             Role: <strong className="text-[#080808]">{ROLE_LABELS[user?.role] || user?.role}</strong>{' '}
             &middot; MFA:{' '}
             <strong className="text-[#080808]">{user?.mfaEnabled ? 'Enabled' : 'Not Configured'}</strong>
+            {storage && (
+              <>
+                {' '}
+                &middot; Database:{' '}
+                <strong className="text-[#080808]">
+                  {storage.dialect === 'postgres' ? 'PostgreSQL (Production)' : 'SQLite (Local)'}
+                </strong>
+              </>
+            )}
           </p>
         </div>
         {!user?.mfaEnabled && (

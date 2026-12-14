@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   brandName: 'Brand Buddies',
   tagline: 'Build. Grow. Get Noticed.',
-  headline: 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.',
+  headline: 'We Build Websites & Marketing Campaigns That Grow Your Business.',
   location: 'India',
   teamStructure: 'Independent Digital Marketing & Website Development Studio',
   email: 'hello.brandbuddies@gmail.com',
@@ -10,14 +10,14 @@ export const SITE_CONFIG = {
   defaultOgImage: '/images/hero-studio-1400.jpg',
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact',
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[^\d]/g, ''),
-  phoneDisplay: import.meta.env.VITE_PHONE_DISPLAY || 'Phone / WhatsApp Pending Configuration',
+  phoneDisplay: import.meta.env.VITE_PHONE_DISPLAY || '',
   instagramUrl: (import.meta.env.VITE_INSTAGRAM_URL || '').trim(),
   linkedinUrl: (import.meta.env.VITE_LINKEDIN_URL || '').trim(),
   gaMeasurementId: import.meta.env.VITE_GA_MEASUREMENT_ID || '',
   gscVerification: import.meta.env.VITE_GSC_VERIFICATION || '',
 };
 
-export function getWhatsAppHref(message = 'Hello Brand Buddies, I would like to discuss a new project.') {
-  if (!SITE_CONFIG.whatsappNumber) return null;
-  return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function getWhatsAppHref(message, site = SITE_CONFIG) {
+  if (!site.whatsappNumber) return null;
+  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message || `Hello ${site.brandName}, I would like to discuss a new project.`)}`;
 }

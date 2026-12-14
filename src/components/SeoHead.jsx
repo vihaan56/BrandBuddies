@@ -1,5 +1,5 @@
+import { usePublicContent } from '../PublicContent';
 import { useEffect } from 'react';
-import { SITE_CONFIG } from '../config/site';
 import { toAbsoluteUrl } from '../utils/seoSchema';
 
 function upsertMeta(selector, attrs) {
@@ -21,15 +21,19 @@ export default function SeoHead({
   description,
   path = '/',
   type = 'website',
-  image = SITE_CONFIG.defaultOgImage,
+  image,
   imageAlt = 'Brand Buddies — Digital Marketing and Website Development Studio in India',
   noIndex = false,
   structuredData = null,
 }) {
+  const { SITE_CONFIG, seo } = usePublicContent();
   const fullTitle = rawTitle
-    ? title
+    ? title?.replaceAll('Brand Buddies', () => SITE_CONFIG.brandName)
     : title
-      ? `${title} | ${SITE_CONFIG.brandName}`
+      ? (seo?.titleTemplate?.includes('%s')
+          ? seo.titleTemplate
+          : `%s | ${SITE_CONFIG.brandName}`
+        ).replace('%s', () => title)
       : `${SITE_CONFIG.brandName} — Digital Marketing & Website Development Agency India`;
 
   const serializedLd = structuredData ? JSON.stringify(structuredData) : '';
@@ -99,6 +103,9 @@ export default function SeoHead({
       });
     }
 
+    if (!SITE_CONFIG.gscVerification)
+      document.querySelector('meta[name="google-site-verification"]')?.remove();
+
     // Google Analytics 4 script injection (only when configured)
     if (SITE_CONFIG.gaMeasurementId && !document.getElementById('bb-ga4-script')) {
       const script = document.createElement('script');
@@ -124,7 +131,7 @@ export default function SeoHead({
     } else if (existingLd) {
       existingLd.remove();
     }
-  }, [fullTitle, description, path, type, image, imageAlt, noIndex, serializedLd]);
+  }, [fullTitle, description, path, type, image, imageAlt, noIndex, serializedLd, SITE_CONFIG]);
 
   return null;
 }

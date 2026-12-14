@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/router?__route=public/robots.txt" },
+    { "source": "/sitemap.xml", "destination": "/api/router?__route=public/sitemap.xml" },
     {
       "source": "/api/contact",
       "destination": "/api/contact"
