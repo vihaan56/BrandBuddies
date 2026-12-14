@@ -20,8 +20,13 @@ function resolveApiPath(req) {
 export async function dispatchApiRequest(req, res, customDb = null) {
   try {
     verifyCsrf(req);
-    const db = customDb || (await getDatabase());
     const apiPath = resolveApiPath(req);
+    const searchRequest = ['/api/public/robots.txt', '/api/public/sitemap.xml'].includes(apiPath)
+      && ['GET', 'HEAD'].includes(req.method);
+    const db = customDb || await getDatabase().catch(error => {
+      if (searchRequest && error instanceof DatabaseConfigError) return null;
+      throw error;
+    });
 
     if (apiPath.startsWith('/api/admin/studio/')) {
       return sendJson(res,200,await studioAdmin(req,db,apiPath.slice('/api/admin/studio'.length)));
@@ -40,7 +45,7 @@ export async function dispatchApiRequest(req, res, customDb = null) {
     }
 
     const file = apiPath.replace(/^\/api\/public\//, '/');
-    if (['/robots.txt', '/sitemap.xml'].includes(file) && ['GET', 'HEAD'].includes(req.method)) {
+    if (searchRequest) {
       const { type, text } = await searchFile(db, file);
       res.statusCode = 200;
       res.setHeader('Content-Type', type + '; charset=utf-8');

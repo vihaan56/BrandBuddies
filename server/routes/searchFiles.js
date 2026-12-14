@@ -1,5 +1,5 @@
 export async function searchFile(db, path) {
-  const seo = await db.get("SELECT robots_txt, sitemap_config_json FROM cms_seo WHERE id = 'global'");
+  const seo = await db?.get("SELECT robots_txt, sitemap_config_json FROM cms_seo WHERE id = 'global'");
   const origin = (process.env.VITE_SITE_URL || 'https://brand-buddies-six.vercel.app').replace(
     /\/$/,
     ''
@@ -7,7 +7,7 @@ export async function searchFile(db, path) {
   if (path === '/robots.txt') {
     return {
       type: 'text/plain',
-      text: (seo?.robots_txt ?? '').replaceAll(
+      text: (seo?.robots_txt ?? 'User-agent: *\nAllow: /\n\nSitemap: https://brand-buddies-six.vercel.app/sitemap.xml\n').replaceAll(
         'https://brand-buddies-six.vercel.app/sitemap.xml',
         origin + '/sitemap.xml'
       ),
@@ -21,7 +21,7 @@ export async function searchFile(db, path) {
     ['insights', 'cms_blogs', config.includeInsights],
   ];
   for (const [prefix, table, enabled] of collections) {
-    if (enabled === false) continue;
+    if (!db || enabled === false) continue;
     const rows = await db.all(`SELECT slug FROM ${table} WHERE status = 'published' ORDER BY slug`);
     for (const { slug } of rows) paths.push('/' + prefix + '/' + encodeURIComponent(slug));
   }

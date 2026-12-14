@@ -8,7 +8,32 @@ import { INSIGHTS } from './data/insights';
 import { TEAM_MEMBERS } from './data/team';
 
 const Context = createContext(null);
-const fallback = { projects: PROJECTS, services: SERVICES, blogs: INSIGHTS, team: TEAM_MEMBERS };
+const fallback = { studio: { ...sections, packages: [
+  {
+    "name": "Business website / Starter",
+    "billing": "One-time",
+    "startingPrice": "₹5,999",
+    "audience": "A mobile-friendly site with up to three pages, WhatsApp and a contact form.",
+    "recommended": false,
+    "published": true
+  },
+  {
+    "name": "Social media / Essential",
+    "billing": "Monthly",
+    "startingPrice": "₹7,999",
+    "audience": "Monthly content planning and publishing for two social platforms.",
+    "recommended": false,
+    "published": true
+  },
+  {
+    "name": "Business Growth",
+    "billing": "Website + first month",
+    "startingPrice": "₹29,999",
+    "audience": "A 5-7 page website and your first month of social content, SEO and ads.",
+    "recommended": true,
+    "published": true
+  }
+] }, projects: PROJECTS, services: SERVICES, blogs: INSIGHTS, team: TEAM_MEMBERS };
 const categories = (items) => [
   ...new Set(['All', ...items.map((item) => item.category).filter(Boolean)]),
 ];
