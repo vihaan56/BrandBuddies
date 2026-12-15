@@ -435,7 +435,8 @@ export function ProjectsAdminPage() {
       location: form.location,
       year: form.year,
       imageBase: form.imageBase,
-      mockup: form.mockup,
+      liveUrl: form.liveUrl?.trim() || '',
+      mockup: form.mockup ? { ...form.mockup, liveUrl: form.liveUrl?.trim() || '' } : undefined,
       serviceSlugs: form.serviceSlugs,
 
       imageAlt: form.imageAlt || form.title,
@@ -572,6 +573,11 @@ export function ProjectsAdminPage() {
               />
               <MediaPicker onPick={item=>setForm(f=>({...f,imageBase:item.url,imageAlt:item.altText || item.title}))}/>
             </div>
+            <label className="block text-xs uppercase tracking-wider">Live website URL
+              <input type="url" pattern="https://.+" placeholder="https://" value={form.liveUrl || ''}
+                onChange={e => setForm({...form, liveUrl: e.target.value})}
+                className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm" />
+            </label>
             <div>
               <label className="block text-xs font-medium uppercase tracking-[0.14em]">Image Alt Text</label>
               <input
@@ -700,6 +706,7 @@ export function ProjectsAdminPage() {
 
                       slug: p.slug,
                       mockup: p.mockup,
+                      liveUrl: p.mockup?.liveUrl || '',
                       category: p.category,
                       statusLabel: p.statusLabel || 'Concept Showcase',
                       summary: p.summary,
@@ -1681,23 +1688,33 @@ export function SettingsAdminPage() {
         {can('settings.manage_integrations') && (
           <div className="grid grid-cols-1 gap-4 border-t border-[#E5E5E5] pt-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-[0.14em]">GA4 Measurement ID</label>
+              <label htmlFor="ga-id" className="block text-xs font-medium uppercase tracking-[0.14em]">GA4 Measurement ID</label>
               <input
                 type="text"
+                id="ga-id"
+                placeholder="G-XXXXXXXXXX"
                 value={settings.gaMeasurementId}
                 onChange={(e) => setSettings((s) => ({ ...s, gaMeasurementId: e.target.value }))}
                 className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium uppercase tracking-[0.14em]">GSC Verification</label>
+              <label htmlFor="gsc-tag" className="block text-xs font-medium uppercase tracking-[0.14em]">Search Console verification</label>
               <input
                 type="text"
+                id="gsc-tag"
+                placeholder="HTML tag content value only"
                 value={settings.gscVerification}
                 onChange={(e) => setSettings((s) => ({ ...s, gscVerification: e.target.value }))}
                 className="mt-1.5 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
               />
             </div>
+            <p className="break-words text-sm leading-6 text-neutral-600 sm:col-span-2">
+              Use the web stream ID from <a className="underline" href="https://analytics.google.com/" target="_blank" rel="noreferrer">Google Analytics</a>.
+              {' '}For a domain verified by DNS, leave the verification field empty.
+              {' '}After connecting your domain, submit https://brandbuddies.co.in/sitemap.xml
+              {' '}in <a className="underline" href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Search Console</a>.
+            </p>
           </div>
         )}
 

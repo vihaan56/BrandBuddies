@@ -62,15 +62,26 @@ export async function seedInitialData(db) {
 
   // 3. Seed initial projects from PROJECTS if empty
   const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');
-  if (!settingsRow && Number(projectCountRow?.count || 0) === 0) {
+  await db.transaction(async (tx) => {
+    const applied = await tx.run(
+      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+      ['richa-makeovers-v1'],
+    );
+    if (!applied.changes) return;
+    await tx.run(
+      'UPDATE cms_seo SET robots_txt = replace(robots_txt, $1, $2) WHERE id = $3',
+      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://brandbuddies.co.in/sitemap.xml', 'global'],
+    );
+    const fresh = !settingsRow && Number(projectCountRow?.count || 0) === 0;
     for (const p of PROJECTS) {
-      await db.run(
+      if (!fresh && p.slug !== 'richa-makeovers') continue;
+      await tx.run(
         `INSERT INTO cms_projects (
           id, slug, title, category, status_label, year, location, image_base, image_alt,
           summary, service_slugs_json, objectives_json, services_delivered_json,
           technologies_json, mockup_json, seo_title, seo_description,
           status, published_at, updated_by, created_at, updated_at
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) ON CONFLICT (slug) DO NOTHING`,
         [
           crypto.randomUUID(),
           p.slug,
@@ -97,7 +108,7 @@ export async function seedInitialData(db) {
         ],
       );
     }
-  }
+  });
 
   // 4. Seed initial team members if empty
   const teamCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_team');
@@ -236,7 +247,7 @@ export async function seedInitialData(db) {
         '/images/hero-studio-1400.jpg',
         JSON.stringify([]),
         JSON.stringify({ includeInsights: true, includeProjects: true, includeServices: true, changeFreq: 'weekly' }),
-        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brand-buddies-six.vercel.app/sitemap.xml\n',
+        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brandbuddies.co.in/sitemap.xml\n',
         'system',
         now,
       ],

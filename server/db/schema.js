@@ -1,4 +1,5 @@
 export const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS content_updates (name TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,

@@ -159,6 +159,10 @@ export default function Footer() {
           <p>
             &copy; {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
           </p>
+          <nav aria-label="Policies" className="flex gap-5 text-white/80">
+            <Link className="py-3 hover:underline" to="/privacy">Privacy policy</Link>
+            <Link className="py-3 hover:underline" to="/terms">Terms of use</Link>
+          </nav>
           <p className="uppercase tracking-[0.16em]">
             Independent Creative Studio &middot; {SITE_CONFIG.location}
           </p>

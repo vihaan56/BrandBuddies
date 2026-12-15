@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   teamStructure: 'Independent Digital Marketing & Website Development Studio',
   email: 'hello.brandbuddies@gmail.com',
   // Production canonical domain (override via VITE_SITE_URL when custom domain is connected)
-  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://brand-buddies-six.vercel.app').replace(/\/$/, ''),
+  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://brandbuddies.co.in').replace(/\/$/, ''),
   defaultOgImage: '/images/hero-studio-1400.jpg',
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact',
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[^\d]/g, ''),

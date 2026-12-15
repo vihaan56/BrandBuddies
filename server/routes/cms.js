@@ -500,6 +500,7 @@ export async function handleCmsRoutes(req, res, db, path) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     const defaultMockup = {
+      liveUrl: /^https:\/\//i.test(body?.liveUrl || '') ? body.liveUrl : '',
       brandMark: title.toUpperCase().slice(0, 16),
       navItems: ['Overview', 'Work', 'Services', 'Contact'],
       heroEyebrow: String(body?.category || 'CASE STUDY').toUpperCase(),

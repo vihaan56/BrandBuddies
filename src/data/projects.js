@@ -8,6 +8,36 @@ export const PROJECT_CATEGORIES = [
 
 export const PROJECTS = [
   {
+    slug: 'richa-makeovers',
+    title: 'Richa Makeovers',
+    category: 'Beauty & Salon Websites',
+    statusLabel: 'Live website',
+    location: 'Agra, India',
+    year: '',
+    seoTitle: 'Richa Makeovers | Bridal Makeup Website in Agra',
+    seoDescription: 'Explore the Richa Makeovers website for an Agra makeup artist, from the bridal look gallery and pricing to mobile booking enquiries.',
+    imageBase: '/images/richa-makeovers.jpg',
+    imageAlt: 'Bridal makeup and traditional jewellery featured on the Richa Makeovers homepage',
+    summary: 'Brides in Agra can browse makeup looks, compare packages and ask about their wedding date from one mobile-friendly website.',
+    serviceSlugs: ['website-development'],
+    objectives: [
+      'Help brides find a look by browsing real examples of the artist’s work.',
+      'Make prices and services easy to compare on a phone.',
+      'Give visitors a clear next step when they are ready to ask about availability.',
+    ],
+    servicesDelivered: ['Responsive website design', 'Makeup portfolio and pricing pages', 'Booking enquiry flow'],
+    technologies: ['React', 'Vite', 'Responsive images'],
+    mockup: {
+      liveUrl: 'https://www.richamakeovers.com/',
+      brandMark: 'Richa Makeovers',
+      navItems: ['Bridal', 'Portfolio', 'Prices', 'Contact'],
+      heroEyebrow: 'BRIDAL MAKEUP · AGRA',
+      heroTitle: 'Find your wedding look.',
+      heroCta: 'Check availability',
+      highlights: [{ label: 'Portfolio', value: 'Bridal looks' }, { label: 'Bookings', value: 'Enquire by date' }],
+    },
+  },
+  {
     slug: 'kora-dining',
     title: 'Kora Dining',
     seoTitle: 'Kora Dining — Restaurant Website Design & Local SEO Concept',

@@ -25,3 +25,22 @@ test('public content reflects edits, hides drafts and preserves empty collection
   assert.deepEqual(body.team, []);
   assert.deepEqual(body.projects, []);
 });
+
+test('existing sites get Richa once and use the new sitemap domain', async t => {
+  const db = await createDatabase({databaseUrl: '', sqlitePath: ':memory:'});
+  t.after(() => db.close());
+  await db.run("DELETE FROM cms_projects WHERE slug = 'richa-makeovers'");
+  await db.run("DELETE FROM content_updates");
+  await db.run("UPDATE cms_seo SET robots_txt = 'Sitemap: https://brand-buddies-six.vercel.app/sitemap.xml'");
+  await seedInitialData(db);
+  const origin = process.env.VITE_SITE_URL || 'https://brandbuddies.co.in';
+  assert.equal((await searchFile(db, '/robots.txt')).text, 'Sitemap: ' + origin + '/sitemap.xml');
+  const xml = (await searchFile(db, '/sitemap.xml')).text;
+  for (const path of ['/privacy','/terms','/work/richa-makeovers']) assert.ok(xml.includes(origin + path));
+  const project = (await handlePublicContentRoute(db)).body.projects.find(p => p.slug === 'richa-makeovers');
+  assert.equal(project.category, 'Beauty & Salon Websites');
+  assert.equal(project.mockup.liveUrl, 'https://www.richamakeovers.com/');
+  await db.run("UPDATE cms_projects SET status = 'draft' WHERE slug = 'richa-makeovers'");
+  await seedInitialData(db);
+  assert.ok(!(await searchFile(db, '/sitemap.xml')).text.includes('richa-makeovers'));
+});

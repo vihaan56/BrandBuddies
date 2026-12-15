@@ -1,10 +1,12 @@
-import { SITE_CONFIG } from '../../config/site';
 import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
 import { apiRequest } from '../api';
 import { useAuth } from '../AuthContext';
+
+// Keep preview sign-in on the working production host until DNS is switched.
+const liveAdminOrigin = 'https://brand-buddies-six.vercel.app';
 
 export default function AdminLoginPage() {
   const { user, refreshAuth } = useAuth();
@@ -164,9 +166,9 @@ export default function AdminLoginPage() {
             <div role="alert" className="space-y-5">
               <h1 className="font-editorial text-3xl">Sign-in unavailable here</h1>
               <p>This deployment has no database connection.</p>
-              {window.location.origin !== new URL(SITE_CONFIG.siteUrl).origin ? (
+              {window.location.origin !== liveAdminOrigin ? (
                 <a className="inline-block bg-black px-5 py-3 text-white"
-                   href={SITE_CONFIG.siteUrl + '/admin'}>Open live Brand Buddies dashboard</a>
+                   href={liveAdminOrigin + '/admin'}>Open live Brand Buddies dashboard</a>
               ) : (
                 <button className="underline" onClick={() => window.location.reload()}>Try again</button>
               )}

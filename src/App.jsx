@@ -5,6 +5,7 @@ import { PublicContentProvider } from './PublicContent';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 
+const PolicyPage = lazy(() => import('./pages/PolicyPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const WorkPage = lazy(() => import('./pages/WorkPage'));
@@ -26,6 +27,8 @@ function PublicLayoutRoutes() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/privacy" element={<PolicyPage />} />
+          <Route path="/terms" element={<PolicyPage terms />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/:slug" element={<ServicesPage />} />

@@ -98,6 +98,12 @@ export default function ProjectDetailPage() {
 
             <div className="lg:col-span-4">
               <p className="text-base leading-relaxed text-[#595959]">{project.summary}</p>
+              {/^https:\/\//i.test(project.mockup?.liveUrl || '') && (
+                <a href={project.mockup.liveUrl} target="_blank" rel="noopener noreferrer"
+                  className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-black text-sm">
+                  Visit live website <ArrowUpRight aria-hidden="true" size={16} />
+                </a>
+              )}
             </div>
           </div>
 
@@ -254,7 +260,7 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
 
-              <div className="mt-12 flex justify-center border border-[#E5E5E5] bg-[#F5F4F0] p-3 sm:p-12 lg:p-16">
+              <div className="project-preview mt-12 flex justify-center border border-[#E5E5E5] bg-[#F5F4F0] p-3 sm:p-12 lg:p-16">
                 {deviceView === 'desktop' ? (
                   /* Desktop Browser Frame */
                   <div className="w-full max-w-4xl border border-[#080808]/20 bg-[#FFFFFF]">
@@ -373,7 +379,7 @@ export default function ProjectDetailPage() {
             <div className="flex flex-col items-start justify-between gap-6 border-b border-[#E5E5E5] pb-10 sm:flex-row sm:items-center">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                  {copy.nextConceptShowcase}
+                  {/concept/i.test(nextProject.statusLabel) ? copy.nextConceptShowcase : 'Next project'}
                 </p>
                 <h2 className="mt-2 font-editorial text-3xl text-[#080808]">{nextProject.title}</h2>
               </div>
