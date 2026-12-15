@@ -1,3 +1,4 @@
+import { whatsappClick, enquiryReceived } from '../utils/analytics';
 import { offers } from '../../shared/studio';
 import { usePublicContent } from '../PublicContent';
 import { useEffect, useRef, useState } from 'react';
@@ -201,6 +202,8 @@ export default function ContactPage() {
         if (response.status === 409) setValues((v) => ({ ...v, slot: '' }));
       }
       if (response.ok && data?.ok) {
+        enquiryReceived(values.service === offers.audit ? 'audit' :
+          values.service === offers.consultation ? 'consultation' : 'project');
         setStatus({
           state: 'success',
           message: data.message || 'Thank you. Your request has been received.',
@@ -346,6 +349,7 @@ export default function ContactPage() {
                   </p>
                   <a
                     href={whatsappHref}
+                    onClick={() => whatsappClick('contact')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 border border-[#080808] bg-[#080808] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF] hover:text-[#080808]"

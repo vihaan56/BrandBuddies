@@ -1,8 +1,10 @@
+import { whatsappClick } from '../utils/analytics';
 import { usePublicContent } from '../PublicContent';
 import { MessageCircle } from 'lucide-react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
+import AnalyticsChoice from './AnalyticsChoice';
 import Footer from './Footer';
 import Preloader from './Preloader';
 
@@ -30,9 +32,11 @@ export default function Layout({ children }) {
         {children}
       </main>
       <Footer />
+      <AnalyticsChoice />
       {identity.showWhatsApp && pathname !== '/contact' && getWhatsAppHref() && (
         <a
           href={getWhatsAppHref()}
+          onClick={() => whatsappClick('floating')}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"

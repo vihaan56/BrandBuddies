@@ -106,20 +106,6 @@ export default function SeoHead({
     if (!SITE_CONFIG.gscVerification)
       document.querySelector('meta[name="google-site-verification"]')?.remove();
 
-    // Google Analytics 4 script injection (only when configured)
-    if (SITE_CONFIG.gaMeasurementId && !document.getElementById('bb-ga4-script')) {
-      const script = document.createElement('script');
-      script.id = 'bb-ga4-script';
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(SITE_CONFIG.gaMeasurementId)}`;
-      document.head.appendChild(script);
-
-      const inline = document.createElement('script');
-      inline.id = 'bb-ga4-init';
-      inline.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${SITE_CONFIG.gaMeasurementId}');`;
-      document.head.appendChild(inline);
-    }
-
     // Structured data JSON-LD
     const existingLd = document.getElementById('bb-jsonld');
     if (serializedLd) {

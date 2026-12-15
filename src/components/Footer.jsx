@@ -1,3 +1,4 @@
+import { whatsappClick } from '../utils/analytics';
 import { usePublicContent } from '../PublicContent';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -106,6 +107,7 @@ export default function Footer() {
                   {whatsappHref ? (
                     <a
                       href={whatsappHref}
+                      onClick={() => whatsappClick('footer')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-0.5 inline-flex max-w-full min-h-11 items-center gap-1.5 text-[#FFFFFF] underline-offset-4 hover:underline"

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { trackPage, enquiryReceived, whatsappClick } from '../src/utils/analytics.js';
+
+test('GA4 tracks public views and leads without passing contact fields', () => {
+  globalThis.window = {};
+  globalThis.document = { referrer: 'https://www.google.com/?q=private', getElementById: () => true };
+  globalThis.location = new URL('https://example.org/?utm_source=search&utm_medium=cpc&email=private');
+  trackPage('');
+  assert.equal(window.dataLayer, undefined);
+  trackPage('G-TEST');
+  trackPage('G-TEST');
+  globalThis.location = new URL('https://example.org/contact?message=private');
+  trackPage('G-TEST');
+  whatsappClick('contact');
+  enquiryReceived('project');
+  enquiryReceived('private');
+  globalThis.location = new URL('https://example.org/admin');
+  trackPage('G-TEST');
+  whatsappClick('footer');
+  trackPage('');
+  globalThis.location = new URL('https://example.org/');
+  enquiryReceived('consultation');
+  const events = window.dataLayer.filter(item => item[0] === 'event');
+  assert.deepEqual(events.map(item => item[1]), ['page_view','page_view','whatsapp_click','generate_lead']);
+  assert.equal(events[0][2].page_referrer, 'https://www.google.com');
+  assert.match(events[0][2].page_location, /utm_source=search&utm_medium=cpc/);
+  assert.doesNotMatch(JSON.stringify(window.dataLayer), /private/);
+  assert.equal(window['ga-disable-G-TEST'], true);
+});
