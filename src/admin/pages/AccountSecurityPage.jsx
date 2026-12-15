@@ -4,7 +4,7 @@ import { apiRequest } from '../api';
 import { useAuth } from '../AuthContext';
 
 export default function AccountSecurityPage() {
-  const { user, refreshAuth } = useAuth();
+  const { user, refreshAuth, isSuperAdmin } = useAuth();
 
   // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -148,10 +148,10 @@ export default function AccountSecurityPage() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#595959]">
           Personal Security
         </p>
-        <h1 className="mt-2 font-editorial text-3xl tracking-tight">Account &amp; MFA Settings</h1>
+        <h1 className="mt-2 font-editorial text-3xl tracking-tight">{isSuperAdmin ? 'Account & MFA Settings' : 'Account Settings'}</h1>
       </header>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))]">
         {/* Change Password */}
         <section className="border border-[#E5E5E5] bg-[#FFFFFF] p-6">
           <div className="flex items-center gap-2 border-b border-[#F0F0F0] pb-4">
@@ -214,7 +214,7 @@ export default function AccountSecurityPage() {
           </form>
         </section>
 
-        {/* TOTP Multi-Factor Authentication */}
+        {isSuperAdmin && (
         <section className="border border-[#E5E5E5] bg-[#FFFFFF] p-6">
           <div className="flex items-center justify-between border-b border-[#F0F0F0] pb-4">
             <div className="flex items-center gap-2">
@@ -382,6 +382,7 @@ export default function AccountSecurityPage() {
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

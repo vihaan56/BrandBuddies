@@ -120,7 +120,7 @@ export default function PermissionMatrix({
           </div>
           {selectedPermissions.length === 0 ? (
             <p className="mt-2 text-xs text-[#595959]">
-              No module permissions selected. This account will only be able to sign in and manage its own password/MFA.
+              No module permissions selected. This account will only be able to sign in and manage its own password.
             </p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-1.5">

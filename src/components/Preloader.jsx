@@ -4,8 +4,8 @@ import BrandLogo from './BrandLogo';
 
 const SESSION_KEY = 'bb_preloader_shown';
 
-export default function Preloader() {
-  const { SITE_CONFIG } = usePublicContent();
+export default function Preloader({ pending = false }) {
+  const content = usePublicContent();
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +19,7 @@ export default function Preloader() {
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    if (!visible) return;
+    if (pending || !visible) return;
     try {
       sessionStorage.setItem(SESSION_KEY, '1');
     } catch {
@@ -33,13 +33,13 @@ export default function Preloader() {
       window.clearTimeout(exitTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [visible]);
+  }, [pending, visible]);
 
-  if (!visible) return null;
+  if (!pending && !visible) return null;
 
   return (
     <div
-      aria-hidden="true"
+      role="status" aria-label="Loading Brand Buddies"
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#080808] text-[#FFFFFF] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         exiting ? 'pointer-events-none opacity-0 -translate-y-3' : 'opacity-100 translate-y-0'
       }`}
@@ -49,13 +49,13 @@ export default function Preloader() {
         <div className="h-px w-28 overflow-hidden bg-[#FFFFFF]/20">
           <div
             className={`h-full bg-[#FFFFFF] transition-transform duration-700 ease-out ${
-              exiting ? 'translate-x-0' : 'animate-[preloaderBar_0.75s_ease-out_forwards]'
+              exiting ? 'translate-x-0' : 'motion-safe:animate-[preloaderBar_0.75s_ease-out_forwards]'
             }`}
           />
         </div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]/70">
-          {SITE_CONFIG.tagline}
-        </p>
+        {!pending && <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]/70">
+          {content?.SITE_CONFIG.tagline}
+        </p>}
       </div>
       <style>{`
         @keyframes preloaderBar {

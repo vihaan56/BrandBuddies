@@ -120,7 +120,7 @@ export default function UsersPermissionsPage() {
         apiRequest('/api/admin/roles'),
       ]);
       setUsers(usersRes.users || []);
-      setRoleTemplates(rolesRes.roles || []);
+      setRoleTemplates((rolesRes.roles || []).filter((r) => EMPLOYEE_ROLES.includes(r.key)));
     } catch (err) {
       setError(err.message || 'Failed to load users and permissions.');
     } finally {
@@ -681,7 +681,7 @@ export default function UsersPermissionsPage() {
                       <div className="flex items-center gap-2.5">
                         <h2 className="font-editorial text-2xl">{detail.user.name}</h2>
                         <StatusBadge status={detail.user.status} />
-                        {detail.user.mfaEnabled && (
+                        {isSuperAdmin && detail.user.role === ROLES.SUPER_ADMIN && detail.user.mfaEnabled && (
                           <span className="border border-[#080808] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
                             MFA Active
                           </span>
@@ -826,7 +826,7 @@ export default function UsersPermissionsPage() {
                             }}
                             className="mt-1.5 w-full border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-sm"
                           >
-                            {isSuperAdmin && <option value={ROLES.SUPER_ADMIN}>Super Admin</option>}
+                            {detail.user.role === ROLES.SUPER_ADMIN && <option value={ROLES.SUPER_ADMIN}>Super Admin</option>}
                             {EMPLOYEE_ROLES.map((r) => (
                               <option key={r} value={r}>
                                 {ROLE_LABELS[r]}
@@ -1221,7 +1221,6 @@ export default function UsersPermissionsPage() {
                         {ROLE_LABELS[r]}
                       </option>
                     ))}
-                    {isSuperAdmin && <option value={ROLES.SUPER_ADMIN}>Super Admin</option>}
                   </select>
                 </div>
                 <div>

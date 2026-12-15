@@ -299,6 +299,23 @@ describe('Brand Buddies RBAC & Super Admin Security Suite', () => {
     assert.equal(loginRes.data.user.role, 'CONTENT_MANAGER');
 
     // Permitted: view & create draft blog
+    const templates = await superAdminClient.request('/api/admin/roles');
+    assert.equal(templates.status, 200);
+    assert.ok(!templates.data.roles.some(role => role.key === 'SUPER_ADMIN'));
+    const duplicateOwner = await superAdminClient.request('/api/admin/users', {
+      method: 'POST', body: { name: 'Other Owner', email: 'other@example.com', role: 'SUPER_ADMIN' },
+    });
+    assert.equal(duplicateOwner.status, 403);
+    const promotion = await superAdminClient.request('/api/admin/users/'+employeeId+'/permissions', {
+      method: 'PUT', body: { role: 'SUPER_ADMIN', permissions: [] },
+    });
+    assert.equal(promotion.status, 403);
+    for (const action of ['setup', 'enable', 'disable', 'regenerate-recovery']) {
+      const result = await employeeClient.request('/api/auth/mfa/'+action, { method: 'POST', body: {} });
+      assert.equal(result.status, 403);
+      assert.equal(result.data.code, 'OWNER_ONLY');
+    }
+
     const listBlogs = await employeeClient.request('/api/admin/blogs');
     assert.equal(listBlogs.status, 200);
 

@@ -92,8 +92,8 @@ export default function AdminOverviewPage() {
           </h1>
           <p className="mt-1 text-sm text-[#595959]">
             Role: <strong className="text-[#080808]">{ROLE_LABELS[user?.role] || user?.role}</strong>{' '}
-            &middot; MFA:{' '}
-            <strong className="text-[#080808]">{user?.mfaEnabled ? 'Enabled' : 'Not Configured'}</strong>
+            {isSuperAdmin && <>&middot; MFA:{' '}
+            <strong className="text-[#080808]">{user?.mfaEnabled ? 'Enabled' : 'Not Configured'}</strong></>}
             {storage && (
               <>
                 {' '}
@@ -105,7 +105,7 @@ export default function AdminOverviewPage() {
             )}
           </p>
         </div>
-        {!user?.mfaEnabled && (
+        {isSuperAdmin && !user?.mfaEnabled && (
           <Link
             to="/admin/account"
             className="inline-flex items-center gap-2 border border-[#080808] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] hover:bg-[#080808] hover:text-[#FFFFFF]"

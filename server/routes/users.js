@@ -53,7 +53,7 @@ export async function handleUserAndRoleRoutes(req, res, db, path) {
     return {
       status: 200,
       body: {
-        roles: rows.map((r) => ({
+        roles: rows.filter((r) => EMPLOYEE_ROLES.includes(r.role_key)).map((r) => ({
           key: r.role_key,
           label: r.label,
           description: r.description,
@@ -172,8 +172,8 @@ export async function handleUserAndRoleRoutes(req, res, db, path) {
       throw new HttpError(422, 'INVALID_STATUS', 'Invalid account status.');
     }
 
-    // Privilege escalation prevention: only SUPER_ADMIN can create SUPER_ADMIN
-    if (role === ROLES.SUPER_ADMIN && ctx.user.role !== ROLES.SUPER_ADMIN) {
+    // Only initial setup may create the owner.
+    if (role === ROLES.SUPER_ADMIN) {
       await recordAudit(db, {
         actorUserId: ctx.user.id,
         actorEmail: ctx.user.email,
@@ -187,7 +187,7 @@ export async function handleUserAndRoleRoutes(req, res, db, path) {
       throw new HttpError(
         403,
         'PRIVILEGE_ESCALATION_FORBIDDEN',
-        'Only a Super Admin can create a Super Admin account.',
+        'Only one Super Admin account is allowed.',
       );
     }
 
@@ -654,6 +654,9 @@ export async function handleUserAndRoleRoutes(req, res, db, path) {
 
     const body = await parseJsonBody(req);
     const nextRole = body?.role ? String(body.role).trim() : targetRow.role;
+    if (nextRole === ROLES.SUPER_ADMIN && targetRow.role !== ROLES.SUPER_ADMIN) {
+      throw new HttpError(403, 'OWNER_ROLE_RESERVED', 'Only one Super Admin account is allowed.');
+    }
     if (!VALID_ROLES.has(nextRole)) {
       throw new HttpError(422, 'INVALID_ROLE', 'Invalid role specified.');
     }

@@ -822,9 +822,17 @@ export async function handleAuthRoutes(req, res, db, subpath) {
     return { status: 200, body: { ok: true, message: 'Password configured. You may now sign in.' } };
   }
 
+  async function requireMfaOwner() {
+    const ctx = await authenticateRequest(req, db);
+    if (ctx.user.role !== ROLES.SUPER_ADMIN) {
+      throw new HttpError(403, 'OWNER_ONLY', 'Only the Super Admin can manage MFA.');
+    }
+    return ctx;
+  }
+
   // POST /api/auth/mfa/setup
   if (method === 'POST' && subpath === '/mfa/setup') {
-    const ctx = await authenticateRequest(req, db);
+    const ctx = await requireMfaOwner();
     const body = await parseJsonBody(req);
     await requireReauth(ctx, body, db, req);
 
@@ -847,7 +855,7 @@ export async function handleAuthRoutes(req, res, db, subpath) {
 
   // POST /api/auth/mfa/enable
   if (method === 'POST' && subpath === '/mfa/enable') {
-    const ctx = await authenticateRequest(req, db);
+    const ctx = await requireMfaOwner();
     const body = await parseJsonBody(req);
     const code = String(body?.code || '').trim();
 
@@ -898,7 +906,7 @@ export async function handleAuthRoutes(req, res, db, subpath) {
 
   // POST /api/auth/mfa/disable
   if (method === 'POST' && subpath === '/mfa/disable') {
-    const ctx = await authenticateRequest(req, db);
+    const ctx = await requireMfaOwner();
     const body = await parseJsonBody(req);
     await requireReauth(ctx, body, db, req);
 
@@ -930,7 +938,7 @@ export async function handleAuthRoutes(req, res, db, subpath) {
 
   // POST /api/auth/mfa/regenerate-recovery
   if (method === 'POST' && subpath === '/mfa/regenerate-recovery') {
-    const ctx = await authenticateRequest(req, db);
+    const ctx = await requireMfaOwner();
     const body = await parseJsonBody(req);
     await requireReauth(ctx, body, db, req);
 

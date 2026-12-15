@@ -22,6 +22,9 @@ export const SCHEMA_STATEMENTS = [
     updated_at TEXT NOT NULL
   )`,
 
+  `CREATE UNIQUE INDEX IF NOT EXISTS users_single_super_admin
+    ON users(role) WHERE role = 'SUPER_ADMIN'`,
+
   `CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,

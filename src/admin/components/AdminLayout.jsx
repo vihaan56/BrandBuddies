@@ -52,7 +52,7 @@ export default function AdminLayout() {
       icon: ShieldCheck,
       show: isSuperAdmin || canAny(['security.view_logs', 'security.manage_sessions']),
     },
-    { to: '/admin/account', label: 'Account & MFA', icon: Lock, show: true },
+    { to: '/admin/account', label: isSuperAdmin ? 'Account & MFA' : 'Account Settings', icon: Lock, show: true },
   ].filter((item) => item.show);
 
   const handleLogout = async () => {

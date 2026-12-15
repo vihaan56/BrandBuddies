@@ -8,3 +8,25 @@ dist/
 /output/
 .vercel/
 .DS_Store
+
+# Local configuration, credentials and private data
+.env*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials*.json
+service-account*.json
+secrets.*
+secrets/
+*.db
+*.db-*
+*.sqlite*
+*.sql.gz
+*.dump

@@ -14,14 +14,10 @@ const ContactPage = lazy(() => import('./pages/ContactPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdminRoutes = lazy(() => import('./admin/AdminRoutes'));
 
+import Preloader from './components/Preloader';
+
 function PageFallback() {
-  return (
-    <div className="mx-auto flex min-h-[50vh] max-w-[1380px] items-center px-5 py-20 sm:px-8 lg:px-12">
-      <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#595959]">
-        Loading Studio View...
-      </p>
-    </div>
-  );
+  return <Preloader pending />;
 }
 
 function PublicLayoutRoutes() {
