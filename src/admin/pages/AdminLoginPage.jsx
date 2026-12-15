@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../../config/site';
 import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -11,6 +12,7 @@ export default function AdminLoginPage() {
 
   const [mode, setMode] = useState('login'); // 'login' | 'mfa' | 'forgot' | 'setup'
   const [setupInfo, setSetupInfo] = useState({ setupRequired: false, initialTokenConfigured: false });
+  const [databaseMissing, setDatabaseMissing] = useState(false);
   const [statusLoading, setStatusLoading] = useState(true);
 
   const [email, setEmail] = useState('');
@@ -53,7 +55,9 @@ export default function AdminLoginPage() {
           setMode('setup');
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err.code === 'DATABASE_NOT_CONFIGURED') setDatabaseMissing(true);
+      })
       .finally(() => setStatusLoading(false));
   }, []);
 
@@ -156,6 +160,17 @@ export default function AdminLoginPage() {
             <p className="text-xs uppercase tracking-[0.16em] text-[#595959]">
               Verifying security status...
             </p>
+          ) : databaseMissing ? (
+            <div role="alert" className="space-y-5">
+              <h1 className="font-editorial text-3xl">Sign-in unavailable here</h1>
+              <p>This deployment has no database connection.</p>
+              {window.location.origin !== new URL(SITE_CONFIG.siteUrl).origin ? (
+                <a className="inline-block bg-black px-5 py-3 text-white"
+                   href={SITE_CONFIG.siteUrl + '/admin'}>Open live Brand Buddies dashboard</a>
+              ) : (
+                <button className="underline" onClick={() => window.location.reload()}>Try again</button>
+              )}
+            </div>
           ) : mode === 'setup' && setupInfo.setupRequired ? (
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#080808]">
