@@ -40,6 +40,8 @@ export default function ProjectDetailPage() {
     );
   }
 
+  const portrait = project.imageBase === '/images/richa-makeovers.jpg';
+  const frameRatio = portrait ? 'aspect-[1179/1494]' : 'aspect-[4/3]';
   const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
   const relatedProjects = PROJECTS.filter((p) => p.slug !== project.slug);
@@ -108,7 +110,9 @@ export default function ProjectDetailPage() {
           </div>
 
           {/* Lead Image */}
-          <div className="editorial-image-frame mt-12 aspect-[16/9] border border-[#E5E5E5]">
+          <div className={`editorial-image-frame mt-12 border border-[#E5E5E5] ${portrait
+            ? 'mx-auto w-full max-w-[min(42rem,63svh)] aspect-[1179/1494]'
+            : 'aspect-[16/9]'}`}>
             <EditorialImage
               basePath={project.imageBase}
               alt={project.imageAlt}
@@ -116,7 +120,7 @@ export default function ProjectDetailPage() {
               height={1050}
               sizes="100vw"
               priority
-              className="h-full w-full object-cover grayscale"
+              className={portrait ? 'h-full w-full object-contain grayscale' : 'h-full w-full object-cover grayscale'}
             />
           </div>
         </div>
@@ -300,14 +304,14 @@ export default function ProjectDetailPage() {
                             {project.mockup.heroCta}
                           </span>
                         </div>
-                        <div className="aspect-[4/3] overflow-hidden border border-[#E5E5E5] md:col-span-6">
+                        <div className={`${frameRatio} overflow-hidden border border-[#E5E5E5] md:col-span-6`}>
                           <EditorialImage
                             basePath={project.imageBase}
                             alt={`${project.title} responsive desktop website design preview`}
                             width={800}
                             height={600}
                             sizes="400px"
-                            className="h-full w-full object-cover grayscale"
+                            className={portrait ? 'h-full w-full object-contain grayscale' : 'h-full w-full object-cover grayscale'}
                           />
                         </div>
                       </div>
@@ -343,14 +347,14 @@ export default function ProjectDetailPage() {
                       <h3 className="mt-2 font-editorial text-2xl leading-tight text-[#080808]">
                         {project.mockup.heroTitle}
                       </h3>
-                      <div className="mt-4 aspect-[4/3] overflow-hidden border border-[#E5E5E5]">
+                      <div className={`mt-4 ${frameRatio} overflow-hidden border border-[#E5E5E5]`}>
                         <EditorialImage
                           basePath={project.imageBase}
                           alt={`${project.title} responsive mobile website design preview`}
                           width={800}
                           height={600}
                           sizes="300px"
-                          className="h-full w-full object-cover grayscale"
+                          className={portrait ? 'h-full w-full object-contain grayscale' : 'h-full w-full object-cover grayscale'}
                         />
                       </div>
                       <div className="mt-4 bg-[#080808] py-3 text-center text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]">

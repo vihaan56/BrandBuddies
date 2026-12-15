@@ -17,7 +17,9 @@ export default function ProjectCard({ project, index = 0, headingLevel = 'h3' })
             width={1400}
             height={1050}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="h-full w-full object-cover grayscale transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className={project.imageBase === '/images/richa-makeovers.jpg'
+              ? 'h-full w-full object-cover object-top grayscale'
+              : 'h-full w-full object-cover grayscale transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100'}
           />
 
           <div className="absolute left-4 top-4 bg-[#FFFFFF]/95 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-[#080808] backdrop-blur-sm">
