@@ -274,6 +274,7 @@ export function BlogsAdminPage() {
               className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
             />
             <p className="mt-1 text-xs text-neutral-600">
+              Add <code>## Heading</code> or <code>### Subheading</code> in a separate paragraph to build the article guide.
               Link to a published post with <code>[descriptive text](/insights/post-slug)</code>.
             </p>
           </div>

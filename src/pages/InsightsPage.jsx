@@ -1,7 +1,8 @@
 import { enquiryLink } from '../utils/enquiry';
 import CategoryFilter from '../components/CategoryFilter';
 import { usePublicContent } from '../PublicContent';
-import { useState } from 'react';
+import InsightGuide, { guideBlocks } from '../components/InsightGuide';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
@@ -50,8 +51,11 @@ export default function InsightsPage() {
   const [categoryChoice, setSelectedCategory] = useState('All');
   const selectedCategory = CATEGORIES.includes(categoryChoice) ? categoryChoice : 'All';
 
+  const article = slug && getInsightBySlug(slug);
+  const blocks = useMemo(() => guideBlocks(article?.body || []), [article?.body]);
+  const sections = useMemo(() => blocks.filter(block => block.id), [blocks]);
+
   if (slug) {
-    const article = getInsightBySlug(slug);
     if (!article) {
       return (
         <section className="mx-auto max-w-[1380px] px-5 py-28 sm:px-8 lg:px-12">
@@ -124,11 +128,21 @@ export default function InsightsPage() {
               <p className="mt-6 text-lg leading-relaxed text-[#595959]">{article.excerpt}</p>
             </div>
 
-            <div className="mt-10 space-y-6 text-base leading-[1.85] text-[#080808] sm:text-lg">
-              {article.body.map((paragraph, i) => (
-                <InsightParagraph key={i} text={paragraph} currentSlug={slug} getInsightBySlug={getInsightBySlug} />
-              ))}
-            </div>
+          </div>
+          <div className="mx-auto mt-10 grid max-w-[1220px] grid-cols-1 gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
+            <InsightGuide key={slug} sections={sections} />
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+              <div className="space-y-6 text-base leading-[1.85] text-[#080808] sm:text-lg">
+                {blocks.map(({ text, id, label, level }, i) => {
+                  const Tag = level === 3 ? 'h3' : level === 2 ? 'h2' : 'div';
+                  return (
+                    <Tag key={id || i} id={id} tabIndex={id ? -1 : undefined}
+                      className={`scroll-mt-40 lg:scroll-mt-28 ${level ? 'pt-4 font-editorial leading-tight ' + (level === 3 ? 'text-2xl' : 'text-3xl') : ''}`}>
+                      {level ? label : <InsightParagraph text={text} currentSlug={slug} getInsightBySlug={getInsightBySlug} />}
+                    </Tag>
+                  );
+                })}
+              </div>
 
             {/* Contextual Service & Case Study Links */}
             {(relatedService || relatedProjects.length > 0) && (
@@ -241,6 +255,7 @@ export default function InsightsPage() {
               >
                 {copy.startAProject}
               </ArrowButton>
+            </div>
             </div>
           </div>
         </article>
