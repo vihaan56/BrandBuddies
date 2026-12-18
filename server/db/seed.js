@@ -81,6 +81,32 @@ export async function seedInitialData(db) {
     }
   });
 
+  // Only revise the published versions reviewed by the editor.
+  await db.transaction(async (tx) => {
+    const applied = await tx.run(
+      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+      ['studio-essays-01-05-internal-links'],
+    );
+    if (!applied.changes) return;
+    const reviewed = {
+      "compare-website-development-quotes-india": "2026-12-18T17:34:47.788Z",
+      "why-minimalist-web-architecture-converts": "2026-12-14T22:23:36.949Z",
+      "technical-seo-foundations-before-scaling-ads": "2026-12-14T22:23:36.949Z",
+      "cohesive-visual-identity-for-growing-brands": "2026-12-14T22:23:36.949Z",
+      "aligning-campaigns-with-landing-page-strategy": "2026-12-14T22:23:36.949Z"
+    };
+    for (const item of INSIGHTS) {
+      if (!reviewed[item.slug]) continue;
+      await tx.run(
+        `UPDATE cms_blogs SET title = $1, seo_title = $2, seo_description = $3, excerpt = $4,
+          body_json = $5, read_time = $6, updated_at = $7
+          WHERE slug = $8 AND updated_at = $9 AND status = 'published'`,
+        [item.title, item.seoTitle, item.seoDescription, item.excerpt, JSON.stringify(item.body),
+          item.readTime, now, item.slug, reviewed[item.slug]],
+      );
+    }
+  });
+
   // 3. Seed initial projects from PROJECTS if empty
   const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');
   await db.transaction(async (tx) => {

@@ -4,23 +4,24 @@ export const INSIGHTS = [
     "slug": "compare-website-development-quotes-india",
     "category": "Website Development",
     "publishedLabel": "Studio Essay 05",
-    "readTime": "2 min read",
+    "readTime": "3 min read",
     "seoTitle": "How to Compare Website Development Quotes in India",
-    "seoDescription": "Compare two website quotes in rupees, calculate your first-year cost and get a copyable checklist for scope, renewals and handover.",
+    "seoDescription": "Compare website development quotes in India using a worked example in rupees. Check first-year costs, renewals and ownership before hiring an agency.",
     "relatedServiceSlug": "website-development",
-    "excerpt": "One agency quotes ₹25,000 and another quotes ₹40,000. Which costs less? Ask both to price the same finished website and the first year of running it.",
+    "excerpt": "Comparing website development quotes in India? A ₹25,000 proposal can cost as much as a ₹40,000 one once you include content, hosting and an enquiry form. Here’s how to check.",
     "relatedProjectSlugs": [],
     "body": [
       "Imagine you run a bridal makeup studio in Pune. A bride finds you on her phone, checks your portfolio and wants to ask if you’re free on her wedding date. You want her enquiry to arrive on WhatsApp with the date and venue already filled in.",
       "Both proposals promise “WhatsApp integration”. One includes a button that opens a blank chat. The other includes a short form that turns her answers into a message she can review and send. That difference is easy to miss in a list of features.",
       "Start by writing down what a customer should be able to do. Then ask each agency to walk you through that task on a phone. If a simple chat button is enough, you’ve just found a place to save money.",
-      "If one quote includes a homepage slideshow, ask to see the gallery on a phone with and without it. Our guide to [how a simpler website helps visitors take action](/insights/why-minimalist-web-architecture-converts) explains why the bride might find your enquiry button faster without the extra animation.",
+      "If one quote includes a homepage slideshow, ask to see the gallery on a phone with and without it. Our guide to [minimalist web design for small businesses](/insights/why-minimalist-web-architecture-converts) explains how to test whether a visitor can find your enquiry button.",
+      "Planning to run Instagram ads? Ask whether the quote includes a [dedicated landing page for your campaign](/insights/aligning-campaigns-with-landing-page-strategy) and who will update the offer when it changes. Both agencies may count it as an extra page.",
       "What will the website cost in year one?",
       "Here’s an illustrative comparison using fictional quotes on the same tax basis. These figures are examples for doing the maths, not Brand Buddies prices or market averages.",
       "Agency A quotes ₹25,000 for the build. Writing the service pages costs ₹6,000, the enquiry form adds ₹4,000 and the first year of domain registration and hosting costs ₹5,000. The total comes to ₹40,000.",
       "Agency B quotes ₹40,000 including the copy, form, domain and hosting for one year. You now have a tie. Ask what happens when you want to add six new bridal looks each month.",
       "Suppose A gives you a gallery you can update yourself. B charges ₹750 per batch of photos. If you send one batch a month, B adds ₹9,000 a year. With A, you’ll spend your own time uploading the photos. Ask for a quick demonstration before deciding how much that time is worth.",
-      "Check what each agency means by “basic SEO” too. Use our [guide to technical SEO foundations](/insights/technical-seo-foundations-before-scaling-ads) to ask who will write page titles, describe portfolio images and check page speed before launch.",
+      "Check what each agency means by “basic SEO” too. Use our [technical SEO checklist](/insights/technical-seo-foundations-before-scaling-ads) to ask who will write page titles, check indexing and test page speed before launch.",
       "What should you ask for in writing?",
       "Send this to both agencies and replace the studio details with your own.",
       "“Please quote for Home, Services, Portfolio, About and Contact. We’ll supply edited photographs. Please include page copy and a mobile enquiry form that prepares a WhatsApp message with the wedding date and venue. Tell us who tests it and how many rounds of changes are included.",
@@ -31,81 +32,92 @@ export const INSIGHTS = [
     ]
   },
   {
-    slug: 'why-minimalist-web-architecture-converts',
-    category: 'Website Development',
-    readTime: '4 min read',
-    publishedLabel: 'Studio Essay 01',
-    title: 'Why Minimalist Web Architecture Outperforms Cluttered Templates',
-    seoTitle: 'Why Minimalist Web Architecture Converts Better',
-    seoDescription:
-      'Learn how clean website design, typography hierarchy, and fast page load speeds earn trust and improve conversions for small businesses and startups.',
-    relatedServiceSlug: 'website-development',
-    relatedProjectSlugs: ['kora-dining', 'verve-advisory'],
-    excerpt:
-      'How generous whitespace, clear typographic hierarchy, and purposeful page speed earn trust faster for small and growing businesses.',
-    body: [
-      'Most small and medium-sized businesses assume a website needs more badges, sliders, and popups to look established. In practice, visual noise creates hesitation—especially on mobile screens where attention is scarce.',
-      'An editorial layout strips away everything that does not serve the visitor’s decision. When your headline states what you do clearly, your imagery reflects genuine quality, and your navigation presents four or five unmistakable paths, prospective clients spend their energy evaluating your offer rather than decoding your interface.',
-      'Beyond aesthetics, minimalist architecture directly improves technical performance. Fewer third-party scripts, crisp semantic HTML, and properly sized images lead to faster first paints, lower bounce rates, and cleaner indexing for search engines.',
+    "slug": "why-minimalist-web-architecture-converts",
+    "category": "Website Development",
+    "readTime": "1 min read",
+    "publishedLabel": "Studio Essay 01",
+    "title": "Minimalist Web Design for Small Businesses That Want More Enquiries",
+    "seoTitle": "Minimalist Web Design for Small Businesses",
+    "seoDescription": "Try a five-second homepage test to see whether visitors can identify your service, find proof of your work and send an enquiry on mobile.",
+    "relatedServiceSlug": "website-development",
+    "relatedProjectSlugs": [
+      "kora-dining",
+      "verve-advisory"
     ],
+    "excerpt": "Open your homepage on a phone and show it to someone for five seconds. Can they tell you what you offer, where you work and how to get a quote?",
+    "body": [
+      "Minimalist web design starts with the questions a customer needs answered. Imagine a homeowner in Jaipur looking for a carpenter to build a fitted wardrobe. A full-screen slideshow of interiors might look beautiful, but which pieces did the carpenter actually build?",
+      "Try a headline like “Custom wardrobes in Jaipur”, one photograph of a finished installation and a button labelled “Request a wardrobe estimate”. Below the photo, explain what the customer asked for and how the carpenter made use of the available space.",
+      "Keep details that help someone decide. A photograph of a tricky corner, a typical installation timeline and a list of areas served can all earn their place on the page. If several sections compete for attention, use [consistent type and colour choices](/insights/cohesive-visual-identity-for-growing-brands) to distinguish headings, supporting details and buttons.",
+      "Now repeat the five-second test with someone new. Ask them to start an enquiry. Watch where they tap first and where they hesitate. If they keep tapping the photo to see more work, a clearly labelled gallery may be worth adding.",
+      "Planning a redesign? When you [compare website development quotes](/insights/compare-website-development-quotes-india), ask each agency to show how a customer would move from a project photo to a completed enquiry on a phone."
+    ]
   },
   {
-    slug: 'technical-seo-foundations-before-scaling-ads',
-    category: 'SEO',
-    readTime: '5 min read',
-    publishedLabel: 'Studio Essay 02',
-    title: 'Technical SEO Foundations Every Growing Business Needs Before Scaling Ads',
-    seoTitle: 'Technical SEO Foundations Before Scaling Paid Ads',
-    seoDescription:
-      'Why fixing technical SEO, heading structure, local search signals, and Core Web Vitals before launching digital ads protects your marketing budget.',
-    relatedServiceSlug: 'seo',
-    relatedProjectSlugs: ['maison-velour', 'kora-dining'],
-    excerpt:
-      'Paid traffic amplifies whatever landing experience you send it to. Fixing site structure, local signals, and Core Web Vitals first protects your budget.',
-    body: [
-      'Running digital advertising into a slow, poorly structured website is like inviting guests into a storefront with unmarked doors. Even strong ad creative underperforms when the destination page takes seconds to render or lacks clear local context.',
-      'Before scaling ad spend, ensure your site has unique page titles and meta descriptions, a single logical H1 per route, clean canonical URLs, descriptive alt text, and structured Schema.org data describing your business and services.',
-      'Ethical SEO is never about overnight ranking guarantees. It is the disciplined engineering of speed, clarity, and search-intent relevance so both users and search engines understand exactly who you serve.',
+    "slug": "technical-seo-foundations-before-scaling-ads",
+    "category": "SEO",
+    "readTime": "1 min read",
+    "publishedLabel": "Studio Essay 02",
+    "title": "A Technical SEO Checklist for Small Businesses Before Running Ads",
+    "seoTitle": "Technical SEO Checklist for Small Businesses",
+    "seoDescription": "Check indexing, page titles, mobile speed and enquiry forms before launching ads. Learn which checks matter for organic search and which affect paid visitors.",
+    "relatedServiceSlug": "seo",
+    "relatedProjectSlugs": [
+      "maison-velour",
+      "kora-dining"
     ],
+    "excerpt": "A page can accept paid traffic even if it never appears in organic search. Run these four checks before investing in a page you want people to find both ways.",
+    "body": [
+      "1. Check the exact URL. Copy the destination from your ad and open it on a phone. If you also want the page in Google Search, inspect its main URL in Google Search Console. If Google reports a noindex directive, confirm whether the page was meant to stay out of search before changing it. A private offer may have a good reason to stay hidden.",
+      "2. Compare the page title and main heading. For a workshop in Kochi, “Weekend pottery classes in Kochi” tells a visitor more than “Our events”. Write a short description that explains who the class is for and what the fee includes. Check that the ad promises the same class, date and location as the [campaign landing page](/insights/aligning-campaigns-with-landing-page-strategy).",
+      "3. Test mobile speed. Run the page through PageSpeed Insights and look at what loads first. If the main photo is slow to appear, check its file size and dimensions. Try a smaller export and test again. Our [minimalist web design guide](/insights/why-minimalist-web-architecture-converts) can help you decide which images need to appear first.",
+      "4. Complete the enquiry yourself. Submit a clearly marked test booking, confirm that the studio received it and check the confirmation message. This last step tests the booking process. It can uncover a broken form even when the page is indexed and loads quickly."
+    ]
   },
   {
-    slug: 'cohesive-visual-identity-for-growing-brands',
-    category: 'Branding',
-    readTime: '4 min read',
-    publishedLabel: 'Studio Essay 03',
-    title: 'Building a Cohesive Visual Identity Without Overcomplicating Your Brand',
-    seoTitle: 'Cohesive Visual Identity for Startups & Growing Brands',
-    seoDescription:
-      'How disciplined typography, a restrained colour palette, and consistent art direction help startups and small businesses build online brand authority.',
-    relatedServiceSlug: 'branding-creative-strategy',
-    relatedProjectSlugs: ['maison-velour', 'aranya-estates'],
-    excerpt:
-      'Why disciplined typography, a restrained colour system, and consistent art direction beat complex brand manuals for agile teams.',
-    body: [
-      'Early and growth-stage businesses often equate branding with an expensive logo swap. Yet customers rarely remember a mark in isolation—they remember the consistency of how a business looks, writes, and behaves across every touchpoint.',
-      'Starting with a sharp typographic pairing—such as an expressive editorial serif alongside a clean geometric sans—and a disciplined monochrome or tightly edited palette instantly creates visual authority across websites, proposals, and social channels.',
-      'When your visual rules are simple enough for your entire team to apply consistently, your brand becomes recognizable long before your marketing budget rivals larger incumbents.',
+    "slug": "cohesive-visual-identity-for-growing-brands",
+    "category": "Branding",
+    "readTime": "1 min read",
+    "publishedLabel": "Studio Essay 03",
+    "title": "How to Build a Consistent Visual Identity for Your Small Business",
+    "seoTitle": "Visual Identity for Small Businesses",
+    "seoDescription": "Create a one-page brand guide for your website, Instagram posts and quotes. Use a bakery example to choose fonts, colours and a photography style.",
+    "relatedServiceSlug": "branding-creative-strategy",
+    "relatedProjectSlugs": [
+      "maison-velour",
+      "aranya-estates"
     ],
+    "excerpt": "Put your latest Instagram post, website and customer quote side by side. Cover the logos. What still tells you they came from the same business?",
+    "body": [
+      "A small business can build a recognisable visual identity by repeating a few deliberate choices. Take a home bakery in Bengaluru. Its Instagram feed features warm, close-up shots of cakes, but its order page uses stock photos and its price list looks like a spreadsheet. A customer following a link may wonder whether they found the right bakery.",
+      "Start with one page of brand guidelines. Give each colour a job. The bakery could use cream for backgrounds, dark brown for text and a deep berry colour for order buttons. Save the exact colour codes and check that the text is easy to read against each background.",
+      "Choose a heading style and a body style. Type out “Chocolate truffle cake”, “500 g” and “₹850” at phone size. If the weight or price is hard to read, change the type before applying it to the full menu. Carry that hierarchy into your [mobile homepage layout](/insights/why-minimalist-web-architecture-converts).",
+      "Set one repeatable photography rule. For example, photograph every cake beside a slice in daylight against the same background. That gives customers a useful view of the filling as well as a consistent look.",
+      "Finally, give the guide to someone else and ask them to make a weekend offer. Put their post next to the order page. If the product, colours or wording change halfway through, follow this guide to [matching a social ad to its landing page](/insights/aligning-campaigns-with-landing-page-strategy)."
+    ]
   },
   {
-    slug: 'aligning-campaigns-with-landing-page-strategy',
-    category: 'Digital Marketing',
-    readTime: '5 min read',
-    publishedLabel: 'Studio Essay 04',
-    title: 'Aligning Social Campaigns With Purpose-Built Landing Pages',
-    seoTitle: 'Aligning Social Media Campaigns With Landing Pages',
-    seoDescription:
-      'Bridge the gap between social media advertising and website enquiry forms with purpose-built landing pages that turn clicks into real conversations.',
-    relatedServiceSlug: 'digital-marketing',
-    relatedProjectSlugs: ['aranya-estates', 'verve-advisory'],
-    excerpt:
-      'Bridging the gap between ad creative and your website enquiry form so interested prospects do not drop off mid-journey.',
-    body: [
-      'A common disconnect in digital marketing happens when an engaging social ad drops visitors onto a generic homepage that never echoes the campaign’s promise. Every extra click required to find relevant details costs attention.',
-      'Effective campaigns pair specific ad angles with dedicated landing sections that mirror the same vocabulary, showcase relevant proof or process, and present a friction-free enquiry form or direct WhatsApp option.',
-      'When creative strategy, website development, and campaign management sit inside one collaborative team, messaging stays intact from first impression to conversation.',
+    "slug": "aligning-campaigns-with-landing-page-strategy",
+    "category": "Digital Marketing",
+    "readTime": "1 min read",
+    "publishedLabel": "Studio Essay 04",
+    "title": "How to Create a Landing Page for Instagram Ads That Brings In Enquiries",
+    "seoTitle": "Landing Pages for Instagram Ads",
+    "seoDescription": "Follow a bridal makeup ad from Instagram to WhatsApp. Match the offer, choose a clear button and track how many enquiries turn into bookings.",
+    "relatedServiceSlug": "digital-marketing",
+    "relatedProjectSlugs": [
+      "aranya-estates",
+      "verve-advisory"
     ],
-  },
+    "excerpt": "If someone taps “Check bridal makeup availability” on Instagram, the next page should let them check a date. A general list of salon services adds an extra decision.",
+    "body": [
+      "Imagine a Pune makeup artist advertising a bridal package that includes a trial. A useful landing page for that Instagram ad answers three questions right away. Is this the same package? Does the artist travel to my venue? How do I ask about my date?",
+      "Repeat the offer in the headline. Try “Bridal makeup in Pune with a trial included”. Use the same bridal look from the ad, with permission, and explain whether travel outside Pune costs extra. A [consistent visual identity](/insights/cohesive-visual-identity-for-growing-brands) helps the customer recognise the offer when they leave Instagram.",
+      "Choose one next step. A button labelled “Ask about my wedding date” could open a WhatsApp message that reads “Hi, I’m interested in the bridal package with a trial. My wedding is on ___ at ___. Are you available?” Let the customer review the message before sending.",
+      "Open the ad preview on your phone and follow the whole journey. Check that the right image loads, the button stays visible and WhatsApp opens the correct conversation. Use the mobile checks in our [pre-launch technical SEO checklist](/insights/technical-seo-foundations-before-scaling-ads) before increasing the budget.",
+      "Track enquiries separately from button taps. In a sample week, 100 visits might produce 12 WhatsApp taps, five messages and two confirmed bookings. The seven taps without a message are a reason to inspect the handoff. They do not tell you why people stopped."
+    ]
+  }
 ];
 
 export function getInsightBySlug(slug) {
