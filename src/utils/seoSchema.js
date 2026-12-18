@@ -8,7 +8,7 @@ export function toAbsoluteUrl(path = '/') {
 }
 
 export function buildOrganizationSchema(site = SITE_CONFIG) {
-  const sameAs = [site.instagramUrl, site.linkedinUrl].filter(
+  const sameAs = [site.instagramUrl, site.linkedinUrl, site.facebookUrl].filter(
     (url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim())
   );
 

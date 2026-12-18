@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Brand Buddies — Digital Marketing &amp; Website Development Agency India</title>
+    <title>Brand Buddies | Web Development &amp; Digital Marketing</title>
     <meta
       name="description"
       content="Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#080808" />
-    <link rel="canonical" href="https://brandbuddies.co.in/" />
+    <!-- SeoHead sets the canonical per route. This HTML shell serves every page. -->
 
     <!-- Favicon & App Icons using official BB Monogram -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -21,28 +21,39 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content="Brand Buddies" />
-    <meta property="og:url" content="https://brandbuddies.co.in/" />
-    <meta property="og:title" content="Brand Buddies — Digital Marketing &amp; Website Development Agency India" />
+    <meta property="og:url" content="https://www.brandbuddies.co.in/" />
+    <meta property="og:title" content="Brand Buddies | Web Development &amp; Digital Marketing" />
     <meta
       property="og:description"
       content="Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO."
     />
-    <meta property="og:image" content="https://brandbuddies.co.in/images/hero-studio-1400.jpg" />
+    <meta property="og:image" content="https://www.brandbuddies.co.in/images/hero-studio-1400.jpg" />
     <meta property="og:image:alt" content="Monochrome architectural view of the Brand Buddies digital studio in India" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Brand Buddies — Digital Marketing &amp; Website Development Agency India" />
+    <meta name="twitter:title" content="Brand Buddies | Web Development &amp; Digital Marketing" />
     <meta
       name="twitter:description"
       content="Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO."
     />
-    <meta name="twitter:image" content="https://brandbuddies.co.in/images/hero-studio-1400.jpg" />
+    <meta name="twitter:image" content="https://www.brandbuddies.co.in/images/hero-studio-1400.jpg" />
 
+    <script>
+      // Request published content alongside the app, before React mounts.
+      if (!location.pathname.startsWith('/admin')) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        window.bbInitialContent = fetch('/api/public/content', {
+          cache: 'no-store', signal: controller.signal
+        }).then(response => response.ok ? response.json() : null)
+          .catch(() => null).finally(() => clearTimeout(timeout));
+      }
+    </script>
     <!-- Fonts: Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
-      rel="stylesheet"
+      rel="stylesheet" media="print" onload="this.media='all'"
     />
   </head>
   <body class="bg-[#FFFFFF] text-[#080808] antialiased selection:bg-[#080808] selection:text-[#FFFFFF]">

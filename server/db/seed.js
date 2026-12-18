@@ -70,7 +70,7 @@ export async function seedInitialData(db) {
     if (!applied.changes) return;
     await tx.run(
       'UPDATE cms_seo SET robots_txt = replace(robots_txt, $1, $2) WHERE id = $3',
-      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://brandbuddies.co.in/sitemap.xml', 'global'],
+      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://www.brandbuddies.co.in/sitemap.xml', 'global'],
     );
     const fresh = !settingsRow && Number(projectCountRow?.count || 0) === 0;
     for (const p of PROJECTS) {
@@ -241,13 +241,13 @@ export async function seedInitialData(db) {
       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         'global',
-        'Brand Buddies — Digital Marketing & Website Development Agency India',
+        'Brand Buddies | Web Development & Digital Marketing',
         'Brand Buddies is a digital marketing agency and website development company in India helping startups and small businesses grow with custom web design and SEO.',
         '%s | Brand Buddies',
         '/images/hero-studio-1400.jpg',
         JSON.stringify([]),
         JSON.stringify({ includeInsights: true, includeProjects: true, includeServices: true, changeFreq: 'weekly' }),
-        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brandbuddies.co.in/sitemap.xml\n',
+        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://www.brandbuddies.co.in/sitemap.xml\n',
         'system',
         now,
       ],
@@ -280,5 +280,19 @@ export async function seedInitialData(db) {
         now,
       ],
     );
+  }
+
+  // Public GA4 stream identifier. A later dashboard change, including clearing it, wins.
+  if (process.env.VERCEL_ENV === 'production' && db.dialect === 'postgres') {
+    await db.transaction(async tx => {
+      const once = await tx.run(
+        'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+        ['brand-buddies-ga4-v1'],
+      );
+      if (once.changes) await tx.run(
+        "UPDATE cms_settings SET ga_measurement_id = $1 WHERE id = 'global' AND ga_measurement_id = ''",
+        ['G-5Q0ZW87V3X'],
+      );
+    });
   }
 }

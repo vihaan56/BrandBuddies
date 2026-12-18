@@ -1,8 +1,7 @@
+import { enquiryLink } from '../utils/enquiry';
 import { usePublicContent } from '../PublicContent';
 import { offers } from '../../shared/studio';
 import ArrowButton from './ArrowButton';
-
-export const enquiryLink = (service) => '/contact?service=' + encodeURIComponent(service);
 
 function Block({ id, title, children }) {
   return (
@@ -57,7 +56,7 @@ export function Packages() {
                 )}
               </div>
               <ArrowButton
-                to={enquiryLink(item.name) + '#enquiry'}
+                to={enquiryLink(item.name, true)}
                 variant="secondary"
                 className="w-full active:bg-[#080808] active:text-white focus-visible:bg-[#080808] focus-visible:text-white"
               >

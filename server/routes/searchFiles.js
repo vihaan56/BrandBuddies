@@ -1,13 +1,12 @@
+import { siteOrigin } from '../../shared/siteOrigin.js';
+
 export async function searchFile(db, path) {
   const seo = await db?.get("SELECT robots_txt, sitemap_config_json FROM cms_seo WHERE id = 'global'");
-  const origin = (process.env.VITE_SITE_URL || 'https://brandbuddies.co.in').replace(
-    /\/$/,
-    ''
-  );
+  const origin = siteOrigin(process.env.VITE_SITE_URL);
   if (path === '/robots.txt') {
     return {
       type: 'text/plain',
-      text: (seo?.robots_txt ?? 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brandbuddies.co.in/sitemap.xml\n').replaceAll(
+      text: (seo?.robots_txt ?? 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://www.brandbuddies.co.in/sitemap.xml\n').replaceAll(
         /https:\/\/(?:brand-buddies-six\.vercel\.app|(?:www\.)?brandbuddies\.co\.in)\/sitemap\.xml/gi,
         origin + '/sitemap.xml'
       ),

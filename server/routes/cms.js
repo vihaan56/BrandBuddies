@@ -157,7 +157,7 @@ function formatSettings(row, includeIntegrations = false) {
 }
 
 export async function handlePublicContentRoute(db) {
-  const [blogs, projects, team, services, seo, settings] = await Promise.all([
+  const [blogs, projects, team, services, seo, settings, studio] = await Promise.all([
     db.all(
       `SELECT * FROM cms_blogs WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC, created_at DESC`,
     ),
@@ -168,9 +168,8 @@ export async function handlePublicContentRoute(db) {
     db.all(`SELECT * FROM cms_services WHERE status = 'published' ORDER BY number ASC, created_at ASC`),
     db.get(`SELECT * FROM cms_seo WHERE id = 'global'`),
     db.get(`SELECT * FROM cms_settings WHERE id = 'global'`),
+    publicStudio(db),
   ]);
-
-  const studio = await publicStudio(db);
   const realProjects = new Set(projects.filter(p=>!/concept/i.test(p.status_label)).map(p=>p.slug));
   studio.results = studio.results.filter(r=>realProjects.has(r.projectSlug));
   return {

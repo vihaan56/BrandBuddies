@@ -1,8 +1,9 @@
+import { readEnquiry } from '../utils/enquiry';
 import { whatsappClick, enquiryReceived } from '../utils/analytics';
 import { offers } from '../../shared/studio';
 import { usePublicContent } from '../PublicContent';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MessageSquare } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -27,9 +28,7 @@ export default function ContactPage() {
       ].filter(Boolean)
     ),
   ];
-  const [searchParams] = useSearchParams();
-  const initialService = searchParams.get('service') || '';
-  const { hash } = useLocation();
+  const { initialService, focusForm } = readEnquiry(useLocation());
   const formRef = useRef(null);
   const initialPackage = studio.packages.find((plan) => plan.name === initialService);
   const enquiryText = initialPackage
@@ -38,13 +37,13 @@ export default function ContactPage() {
       ', including pricing and what’s included.'
     : '';
   useEffect(() => {
-    if (hash !== '#enquiry') return;
+    if (!focusForm) return;
     const frame = requestAnimationFrame(() => {
       formRef.current?.focus({ preventScroll: true });
       formRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [hash, initialService]);
+  }, [focusForm, initialService]);
   const startedAtRef = useRef(Date.now());
 
   const [values, setValues] = useState({

@@ -45,8 +45,8 @@ export function publicContent({ projects, services, blogs, team, settings, seo, 
   if (site.headline === 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.')
     site.headline = defaults.headline;
   site.whatsappNumber = (site.whatsappNumber || '').replace(/\D/g, '');
-  for (const key of ['instagramUrl', 'linkedinUrl']) {
-    if (!/^https?:\/\//i.test(site[key])) site[key] = '';
+  for (const key of ['instagramUrl', 'linkedinUrl', 'facebookUrl']) {
+    if (!/^https?:\/\//i.test(site[key])) site[key] = defaults[key];
   }
   if (!/^G-[A-Z0-9]+$/i.test(site.gaMeasurementId)) site.gaMeasurementId = '';
   return {
@@ -72,25 +72,42 @@ export function usePublicContent() {
   return useContext(Context);
 }
 
+const snapshotKey = 'bb-public-v1';
+function cachedContent() {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(snapshotKey));
+    const lastEdit = Number(localStorage.getItem(CONTENT_SYNC_STORAGE_KEY) || 0);
+    if (cached && cached.time > lastEdit && Date.now() - cached.time < 60000) {
+      return publicContent(cached.data);
+    }
+  } catch { /* Storage may be unavailable. */ }
+  return null;
+}
+
 export function PublicContentProvider({ children, loading }) {
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useState(cachedContent);
   useEffect(() => {
     let request, timer, channel, previous;
-    async function refresh() {
+    async function refresh(initial) {
       request?.abort();
       const current = (request = new AbortController());
       const timeout = setTimeout(() => current.abort(), 8000);
       try {
-        const response = await fetch('/api/public/content', {
-          cache: 'no-store',
-          signal: current.signal,
-        });
-        if (!response.ok) throw new Error('Content unavailable');
-        const { syncedAt, ...data } = await response.json();
+        let payload = initial && await initial;
+        if (current.signal.aborted || (initial && !payload)) throw new Error('Initial content unavailable');
+        if (!payload) {
+          const response = await fetch('/api/public/content', { cache: 'no-store', signal: current.signal });
+          if (!response.ok) throw new Error('Content unavailable');
+          payload = await response.json();
+        }
+        const { syncedAt, ...data } = payload;
         const signature = JSON.stringify(data);
         if (!current.signal.aborted && signature !== previous) {
           setValue(publicContent(data));
           previous = signature;
+          try {
+            sessionStorage.setItem(snapshotKey, JSON.stringify({ time: Date.now(), data }));
+          } catch { /* Optional public snapshot only. */ }
         }
       } catch {
         // Keep the last successful snapshot, including intentionally empty lists.
@@ -118,7 +135,9 @@ export function PublicContentProvider({ children, loading }) {
     const poll = setInterval(() => {
       if (!document.hidden) schedule();
     }, 60000);
-    refresh();
+    const initial = window.bbInitialContent;
+    refresh(initial);
+    queueMicrotask(() => { if (window.bbInitialContent === initial) delete window.bbInitialContent; });
     return () => {
       clearTimeout(timer);
       clearInterval(poll);

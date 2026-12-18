@@ -1,3 +1,5 @@
+import { siteOrigin } from '../../shared/siteOrigin.js';
+
 export const SITE_CONFIG = {
   brandName: 'Brand Buddies',
   tagline: 'Build. Grow. Get Noticed.',
@@ -6,13 +8,14 @@ export const SITE_CONFIG = {
   teamStructure: 'Independent Digital Marketing & Website Development Studio',
   email: 'hello.brandbuddies@gmail.com',
   // Production canonical domain (override via VITE_SITE_URL when custom domain is connected)
-  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://brandbuddies.co.in').replace(/\/$/, ''),
+  siteUrl: siteOrigin(import.meta.env.VITE_SITE_URL),
   defaultOgImage: '/images/hero-studio-1400.jpg',
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact',
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/[^\d]/g, ''),
   phoneDisplay: import.meta.env.VITE_PHONE_DISPLAY || '',
-  instagramUrl: (import.meta.env.VITE_INSTAGRAM_URL || '').trim(),
-  linkedinUrl: (import.meta.env.VITE_LINKEDIN_URL || '').trim(),
+  instagramUrl: (import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/brandbuddies.co/').trim(),
+  linkedinUrl: (import.meta.env.VITE_LINKEDIN_URL || 'https://www.linkedin.com/in/brandbuddies-solutions-233585453/').trim(),
+  facebookUrl: 'https://www.facebook.com/profile.php?id=61597221099963',
   gaMeasurementId: import.meta.env.VITE_GA_MEASUREMENT_ID || '',
   gscVerification: import.meta.env.VITE_GSC_VERIFICATION || '',
 };

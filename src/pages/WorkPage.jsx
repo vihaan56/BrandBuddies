@@ -2,7 +2,6 @@ import CategoryFilter from '../components/CategoryFilter';
 import { usePublicContent } from '../PublicContent';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -66,22 +65,15 @@ export default function WorkPage() {
 
       <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <motion.div
-            layout
+          <div
             className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-16"
           >
             {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.slug}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
-              >
+              <div key={project.slug} className="bb-reveal">
                 <ProjectCard project={project} index={index} headingLevel="h2" />
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 

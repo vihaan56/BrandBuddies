@@ -229,3 +229,11 @@ html:has(#mobile-nav-dialog[open]) {
     box-shadow: 12px 20px 32px rgb(0 0 0 / 10%);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bb-reveal { animation: bb-rise 350ms ease-out; }
+  @keyframes bb-rise {
+    from { opacity: .7; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

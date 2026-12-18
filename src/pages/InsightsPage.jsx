@@ -1,3 +1,4 @@
+import { enquiryLink } from '../utils/enquiry';
 import CategoryFilter from '../components/CategoryFilter';
 import { usePublicContent } from '../PublicContent';
 import { useState } from 'react';
@@ -215,7 +216,7 @@ export default function InsightsPage() {
               <ArrowButton
                 to={
                   relatedService
-                    ? `/contact?service=${encodeURIComponent(relatedService.title)}`
+                    ? enquiryLink(relatedService.title)
                     : '/contact'
                 }
                 variant="primary"

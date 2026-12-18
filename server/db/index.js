@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
@@ -127,10 +128,28 @@ async function createPostgresAdapter(connectionString) {
     },
   };
 
-  for (const stmt of SCHEMA_STATEMENTS) {
-    await pool.query(stmt);
+  // Each serverless instance used to repeat every schema and seed query.
+  // Include the schema in the key and bump the seed version for data-only updates.
+  const schema = SCHEMA_STATEMENTS.join(';\n');
+  const version = 'seed-v2-' + createHash('sha256').update(schema).digest('hex');
+  const check = 'SELECT name FROM content_updates WHERE name = $1';
+  try {
+    const ready = await adapter.get(check, [version]).catch(error => {
+      if (error.code !== '42P01') throw error; // First run, no content_updates table yet.
+    });
+    if (!ready) {
+      await adapter.transaction(async tx => {
+        await tx.exec('SELECT pg_advisory_xact_lock(1570128042)');
+        await tx.exec(schema);
+        if (await tx.get(check, [version])) return;
+        await seedInitialData({ ...tx, transaction: fn => fn(tx) });
+        await tx.run('INSERT INTO content_updates (name) VALUES ($1)', [version]);
+      });
+    }
+  } catch (error) {
+    await pool.end();
+    throw error;
   }
-  await seedInitialData(adapter);
   return adapter;
 }
 

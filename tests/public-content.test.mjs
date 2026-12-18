@@ -1,3 +1,4 @@
+import { siteOrigin } from '../shared/siteOrigin.js';
 import { searchFile } from '../server/routes/searchFiles.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -33,7 +34,7 @@ test('existing sites get Richa once and use the new sitemap domain', async t => 
   await db.run("DELETE FROM content_updates");
   await db.run("UPDATE cms_seo SET robots_txt = 'Sitemap: https://brand-buddies-six.vercel.app/sitemap.xml'");
   await seedInitialData(db);
-  const origin = process.env.VITE_SITE_URL || 'https://brandbuddies.co.in';
+  const origin = siteOrigin(process.env.VITE_SITE_URL);
   assert.equal((await searchFile(db, '/robots.txt')).text, 'Sitemap: ' + origin + '/sitemap.xml');
   const xml = (await searchFile(db, '/sitemap.xml')).text;
   for (const path of ['/privacy','/terms','/work/richa-makeovers']) assert.ok(xml.includes(origin + path));

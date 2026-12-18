@@ -1,3 +1,4 @@
+import { enquiryLink } from '../utils/enquiry';
 import { Packages, Audit, Questions } from '../components/StudioSections';
 import { usePublicContent } from '../PublicContent';
 import { Link, useParams } from 'react-router-dom';
@@ -164,7 +165,7 @@ export default function ServicesPage() {
                 Ready to discuss {activeService.title.toLowerCase()} for your business?
               </p>
               <ArrowButton
-                to={`/contact?service=${encodeURIComponent(activeService.title)}`}
+                to={enquiryLink(activeService.title)}
                 variant="primary"
               >
                 Enquire About {activeService.shortTitle}
@@ -359,7 +360,7 @@ export default function ServicesPage() {
 
                     <div className="mt-8 flex flex-wrap gap-3">
                       <ArrowButton
-                        to={`/contact?service=${encodeURIComponent(service.title)}`}
+                        to={enquiryLink(service.title)}
                         variant="primary"
                       >
                         Enquire About {service.shortTitle}

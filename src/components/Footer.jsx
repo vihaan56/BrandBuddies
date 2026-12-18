@@ -19,6 +19,11 @@ export default function Footer() {
     ...item,
     label: identity[item.label.toLowerCase() + 'Link'],
   }));
+  const socialLinks = [
+    ['Instagram', SITE_CONFIG.instagramUrl],
+    ['LinkedIn', SITE_CONFIG.linkedinUrl],
+    ['Facebook', SITE_CONFIG.facebookUrl],
+  ].filter(([, url]) => url);
   const whatsappHref = getWhatsAppHref();
 
   return (
@@ -121,35 +126,24 @@ export default function Footer() {
                 </li>
               )}
 
-              {(SITE_CONFIG.instagramUrl || SITE_CONFIG.linkedinUrl) && (
+              {socialLinks.length > 0 && (
                 <li className="pt-1">
                   <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/45">
                     Social Channels
                   </span>
                   <div className="mt-1.5 flex flex-wrap gap-4">
-                    {SITE_CONFIG.instagramUrl ? (
+                    {socialLinks.map(([label, url]) => (
                       <a
-                        href={SITE_CONFIG.instagramUrl}
+                        key={label}
+                        href={url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[#FFFFFF]/85 underline-offset-4 hover:text-[#FFFFFF] hover:underline"
                       >
-                        <span>Instagram</span>
+                        <span>{label}</span>
                         <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                       </a>
-                    ) : null}
-
-                    {SITE_CONFIG.linkedinUrl ? (
-                      <a
-                        href={SITE_CONFIG.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#FFFFFF]/85 underline-offset-4 hover:text-[#FFFFFF] hover:underline"
-                      >
-                        <span>LinkedIn</span>
-                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                      </a>
-                    ) : null}
+                    ))}
                   </div>
                 </li>
               )}

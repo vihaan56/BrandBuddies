@@ -1,10 +1,9 @@
-import { Audit, Packages, Testimonials, Questions, enquiryLink } from '../components/StudioSections';
+import { enquiryLink } from '../utils/enquiry';
+import { Audit, Packages, Testimonials, Questions } from '../components/StudioSections';
 import { offers } from '../../shared/studio';
 import { usePublicContent } from '../PublicContent';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
 import BrandLogo from '../components/BrandLogo';
@@ -14,8 +13,6 @@ import ProjectCard from '../components/ProjectCard';
 import FinalCta from '../components/FinalCta';
 import { buildOrganizationSchema, buildWebSiteSchema, composeGraphSchema } from '../utils/seoSchema';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export default function HomePage() {
   const { studio, identity, PROCESS_STAGES, SERVICES, PROJECTS, INSIGHTS, SITE_CONFIG, seo } =
     usePublicContent();
@@ -24,73 +21,17 @@ export default function HomePage() {
   const [activeService, setActiveService] = useState(0);
 
   useEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const ctx = gsap.context(() => {
-        // Hero stagger reveal
-        gsap.from('.hero-reveal', {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        });
-
-        // Subtle image scale reveal on scroll
-        gsap.utils.toArray('.scroll-reveal-block').forEach((el) => {
-          gsap.from(el, {
-            y: 30,
-            opacity: 0,
-            duration: 0.85,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 84%',
-              once: true,
-            },
-          });
-        });
-
-        // Staggered service rows
-        if (rootRef.current.querySelector('.service-row-anim'))
-          gsap.from('.service-row-anim', {
-            y: 22,
-            opacity: 0,
-            duration: 0.7,
-            stagger: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.services-list-anim',
-              start: 'top 82%',
-              once: true,
-            },
-          });
-
-        // Staggered process steps
-        if (rootRef.current.querySelector('.process-card-anim'))
-          gsap.from('.process-card-anim', {
-            y: 24,
-            opacity: 0,
-            duration: 0.75,
-            stagger: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.process-grid-anim',
-              start: 'top 82%',
-              once: true,
-            },
-          });
-      }, rootRef);
-
-      return () => ctx.revert();
-    });
-
-    return () => mm.revert();
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('bb-reveal');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px 40px' });
+    rootRef.current.querySelectorAll('.scroll-reveal-block, .service-row-anim, .process-card-anim')
+      .forEach(el => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   const homeStructuredData = composeGraphSchema(
@@ -102,7 +43,9 @@ export default function HomePage() {
     <div ref={rootRef}>
       <SeoHead
         title={
-          seo?.defaultTitle || 'Brand Buddies — Digital Marketing & Website Development Agency India'
+          seo?.defaultTitle && seo.defaultTitle !== 'Brand Buddies — Digital Marketing & Website Development Agency India'
+            ? seo.defaultTitle
+            : 'Brand Buddies | Web Development & Digital Marketing'
         }
         rawTitle
         description={
@@ -118,18 +61,18 @@ export default function HomePage() {
       <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-10 pt-5 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-4 sm:pb-5">
-            <p className="hero-reveal text-balance text-[10px] font-medium uppercase tracking-[0.13em] text-[#595959] sm:text-[11px] sm:tracking-[0.22em]">
+            <p className="text-balance text-[10px] font-medium uppercase tracking-[0.13em] text-[#595959] sm:text-[11px] sm:tracking-[0.22em]">
               {copy.agencyLabel}{' '}
               <span className="whitespace-nowrap">&middot; {SITE_CONFIG.location}</span>
             </p>
-            <p className="hero-reveal hidden text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959] sm:block">
+            <p className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959] sm:block">
               {SITE_CONFIG.tagline}
             </p>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-12">
             <div className="lg:col-span-8">
-              <h1 className="hero-reveal font-editorial text-[clamp(2rem,10.4vw,3.5rem)] font-normal leading-[1.05] sm:leading-[0.98] tracking-editorial text-[#080808] sm:text-6xl md:text-7xl lg:text-[clamp(3.8rem,6.1vw,5.25rem)]">
+              <h1 className="font-editorial text-[clamp(2rem,10.4vw,3.5rem)] font-normal leading-[1.05] sm:leading-[0.98] tracking-editorial text-[#080808] sm:text-6xl md:text-7xl lg:text-[clamp(3.8rem,6.1vw,5.25rem)]">
                 {SITE_CONFIG.headline.split(/(?=&)/).map((part, index) => (
                   <span key={index} className={index ? 'italic sm:mt-1 sm:block' : ''}>
                     {part}
@@ -138,7 +81,7 @@ export default function HomePage() {
               </h1>
             </div>
 
-            <div className="hero-reveal lg:col-span-4 lg:pb-2">
+            <div className="lg:col-span-4 lg:pb-2">
               <p className="text-base leading-relaxed text-[#595959] sm:text-[17px]">{identity.intro}</p>
 
               <div className="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:gap-3 lg:flex-col 2xl:flex-row">
@@ -156,7 +99,7 @@ export default function HomePage() {
           </div>
 
           {/* Monochrome Architectural Hero Frame + Monogram Seal */}
-          <div className="hero-reveal relative mt-7 grid sm:mt-12 grid-cols-1 gap-6 lg:mt-16 lg:grid-cols-12">
+          <div className="relative mt-7 grid sm:mt-12 grid-cols-1 gap-6 lg:mt-16 lg:grid-cols-12">
             <div className="editorial-image-frame relative aspect-[16/10] border border-[#E5E5E5] lg:col-span-9 lg:aspect-[16/9]">
               <EditorialImage
                 basePath={identity.heroImage}
