@@ -27,16 +27,24 @@ export async function seedInitialData(db) {
   // Settings are created last on first setup. Preserve collections emptied by editors.
   const settingsRow = await db.get('SELECT id FROM cms_settings WHERE id = $1', ['global']);
 
-  // 2. Seed initial blogs from INSIGHTS if empty
+  // Add the approved guide once, preserving later CMS edits and removals.
   const blogCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_blogs');
-  if (!settingsRow && Number(blogCountRow?.count || 0) === 0) {
+  const freshBlogs = !settingsRow && Number(blogCountRow?.count || 0) === 0;
+  await db.transaction(async (tx) => {
+    const guideSlug = 'compare-website-development-quotes-india';
+    const applied = await tx.run(
+      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+      [guideSlug],
+    );
+    if (!applied.changes) return;
     for (const item of INSIGHTS) {
-      await db.run(
+      if (!freshBlogs && item.slug !== guideSlug) continue;
+      await tx.run(
         `INSERT INTO cms_blogs (
           id, slug, title, category, read_time, published_label, excerpt, body_json,
           seo_title, seo_description, related_service_slug, related_project_slugs_json,
           status, published_at, updated_by, created_at, updated_at
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) ON CONFLICT (slug) DO NOTHING`,
         [
           crypto.randomUUID(),
           item.slug,
@@ -58,7 +66,7 @@ export async function seedInitialData(db) {
         ],
       );
     }
-  }
+  });
 
   // 3. Seed initial projects from PROJECTS if empty
   const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');

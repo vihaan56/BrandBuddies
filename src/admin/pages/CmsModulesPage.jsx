@@ -273,6 +273,9 @@ export function BlogsAdminPage() {
               onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
               className="mt-1 w-full border border-[#D4D4D4] px-3 py-2 text-sm"
             />
+            <p className="mt-1 text-xs text-neutral-600">
+              Link to a published post with <code>[descriptive text](/insights/post-slug)</code>.
+            </p>
           </div>
           {can('blog.manage_seo') && (
             <div className="grid grid-cols-1 gap-4 border-t border-[#E5E5E5] pt-4 sm:grid-cols-2">

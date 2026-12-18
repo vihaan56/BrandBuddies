@@ -15,6 +15,24 @@ import {
   composeGraphSchema,
 } from '../utils/seoSchema';
 
+function InsightParagraph({ text, currentSlug, getInsightBySlug }) {
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(/\[([^\[\]\n]+)\]\(\/insights\/([a-z0-9-]+)\)/g)) {
+    const [markup, label, slug] = match;
+    parts.push(text.slice(start, match.index));
+    parts.push(
+      slug !== currentSlug && getInsightBySlug(slug) ? (
+        <Link key={match.index} to={`/insights/${slug}`} className="font-medium underline underline-offset-4 hover:text-black">
+          {label}
+        </Link>
+      ) : label
+    );
+    start = match.index + markup.length;
+  }
+  return <p>{parts}{text.slice(start)}</p>;
+}
+
 export default function InsightsPage() {
   const {
     studio,
@@ -108,7 +126,7 @@ export default function InsightsPage() {
 
             <div className="mt-10 space-y-6 text-base leading-[1.85] text-[#080808] sm:text-lg">
               {article.body.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <InsightParagraph key={i} text={paragraph} currentSlug={slug} getInsightBySlug={getInsightBySlug} />
               ))}
             </div>
 
