@@ -1,8 +1,8 @@
 import { enquiryLink } from '../utils/enquiry';
-import CategoryFilter from '../components/CategoryFilter';
+import InsightArchive from '../components/InsightArchive';
 import { usePublicContent } from '../PublicContent';
 import InsightGuide, { guideBlocks } from '../components/InsightGuide';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import SeoHead from '../components/SeoHead';
@@ -37,20 +37,15 @@ function InsightParagraph({ text, currentSlug, getInsightBySlug }) {
 export default function InsightsPage() {
   const {
     studio,
-    identity,
     INSIGHTS,
     getInsightBySlug,
     getServiceBySlug,
-    SERVICES,
     getProjectBySlug,
     SITE_CONFIG,
     CATEGORIES,
   } = usePublicContent();
   const copy = studio.copyInsights;
   const { slug } = useParams();
-  const [categoryChoice, setSelectedCategory] = useState('All');
-  const selectedCategory = CATEGORIES.includes(categoryChoice) ? categoryChoice : 'All';
-
   const article = slug && getInsightBySlug(slug);
   const blocks = useMemo(() => guideBlocks(article?.body || []), [article?.body]);
   const sections = useMemo(() => blocks.filter(block => block.id), [blocks]);
@@ -265,11 +260,6 @@ export default function InsightsPage() {
     );
   }
 
-  const filtered =
-    selectedCategory === 'All'
-      ? INSIGHTS
-      : INSIGHTS.filter((item) => item.category === selectedCategory);
-
   const overviewBreadcrumbs = [
     { label: 'Home', to: '/' },
     { label: 'Insights', to: '/insights' },
@@ -290,105 +280,18 @@ export default function InsightsPage() {
         structuredData={insightsOverviewLd}
       />
 
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-9 pt-4 sm:pb-20 sm:pt-20">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <Breadcrumbs items={overviewBreadcrumbs} />
-
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-            {copy.insightsPerspectives}
-          </p>
-          <h1 className="mt-5 max-w-4xl font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
+      <header className="mx-auto max-w-[1380px] px-5 pb-7 pt-4 sm:px-8 sm:pb-10 lg:px-12">
+        <Breadcrumbs items={overviewBreadcrumbs} />
+        <div className="grid items-end gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <h1 className="font-editorial text-4xl leading-[1.07] tracking-editorial sm:text-5xl lg:text-[clamp(2.5rem,3.7vw,3.6rem)]">
             {copy.insightsOnWebDesignSeo}
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
+          <p className="max-w-xl text-sm leading-relaxed text-[#595959] sm:text-base">
             {copy.practicalEssaysOnCustomWebsite}
           </p>
-
-          <CategoryFilter
-            label="Filter insights by topic"
-            categories={CATEGORIES}
-            value={selectedCategory}
-            onChange={setSelectedCategory}
-          />
         </div>
-      </section>
-
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-24">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="divide-y divide-[#E5E5E5] border-b border-t border-[#E5E5E5]">
-            {filtered.map((article) => (
-              <article key={article.slug} className="group py-10 sm:py-12">
-                <Link
-                  to={`/insights/${article.slug}`}
-                  className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center"
-                >
-                  <div className="lg:col-span-3">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
-                      {article.publishedLabel}
-                    </p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#080808]">
-                      {article.category} &middot; {article.readTime}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-7">
-                    <h2 className="font-editorial text-2xl leading-snug tracking-tight text-[#080808] transition-opacity group-hover:opacity-75 sm:text-4xl">
-                      {article.title}
-                    </h2>
-                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#595959] sm:text-base">
-                      {article.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="flex lg:col-span-2 lg:justify-end">
-                    <span className="inline-flex min-h-[44px] items-center gap-2 border border-[#E5E5E5] px-4 py-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808] transition-colors group-hover:border-[#080808] group-hover:bg-[#080808] group-hover:text-[#FFFFFF]">
-                      <span>{copy.readEssay}</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Related Studio Capabilities */}
-      <section className="bg-[#FFFFFF] py-16">
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                {copy.fromStrategyToExecution}
-              </p>
-              <h2 className="mt-2 font-editorial text-2xl text-[#080808] sm:text-3xl">
-                {copy.exploreOurServicesConceptWork}
-              </h2>
-            </div>
-            <Link
-              to="/work"
-              className="bb-link-underline inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]"
-            >
-              <span>{copy.viewPortfolio}</span>
-              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICES.map((srv) => (
-              <Link
-                key={srv.slug}
-                to={`/services/${srv.slug}`}
-                className="flex items-center justify-between border border-[#E5E5E5] px-5 py-4 text-xs font-medium uppercase tracking-[0.14em] text-[#080808] transition-colors hover:border-[#080808]"
-              >
-                <span>{srv.shortTitle}</span>
-                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FinalCta />
+      </header>
+      <InsightArchive posts={INSIGHTS} categories={CATEGORIES} copy={copy} />
     </div>
   );
 }
