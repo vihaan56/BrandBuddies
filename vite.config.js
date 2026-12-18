@@ -43,8 +43,23 @@ function brandBuddiesApiPlugin() {
   };
 }
 
+// Inline the small entry stylesheet so first paint needs no extra round trip.
+function inlineEntryStyles() {
+  return {
+    name: 'inline-entry-styles',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        return html.replace(/<link rel="stylesheet" crossorigin href="\/(assets\/index-[^"]+\.css)">/g,
+          (tag, file) => bundle[file] ? `<style>${bundle[file].source}</style>` : tag);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), brandBuddiesApiPlugin()],
+  plugins: [react(), tailwindcss(), brandBuddiesApiPlugin(), inlineEntryStyles()],
   build: {
     rollupOptions: {
       output: {

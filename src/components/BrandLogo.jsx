@@ -1,6 +1,6 @@
 import { usePublicContent } from '../PublicContent';
-import bbLogoDark from '../assets/bb-logo-dark.png';
-import bbLogoLight from '../assets/bb-logo-light.png';
+import bbLogoDark from '../assets/bb-logo-dark.webp';
+import bbLogoLight from '../assets/bb-logo-light.webp';
 
 /**
  * Official Brand Buddies symmetrical mirrored BB monogram.

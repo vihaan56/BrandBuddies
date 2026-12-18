@@ -92,7 +92,7 @@ export default function Footer() {
             </h2>
             <ul className="mt-5 space-y-3.5 text-sm">
               <li>
-                <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/45">
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/55">
                   Email
                 </span>
                 <a
@@ -106,7 +106,7 @@ export default function Footer() {
 
               {(whatsappHref || SITE_CONFIG.phoneDisplay) && (
                 <li>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/45">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/55">
                     Phone / WhatsApp
                   </span>
                   {whatsappHref ? (
@@ -128,7 +128,7 @@ export default function Footer() {
 
               {socialLinks.length > 0 && (
                 <li className="pt-1">
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/45">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-[#FFFFFF]/55">
                     Social Channels
                   </span>
                   <div className="mt-1.5 flex flex-wrap gap-4">

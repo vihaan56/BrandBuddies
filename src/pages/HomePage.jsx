@@ -415,6 +415,7 @@ export default function HomePage() {
                   <div className="mt-6 border-t border-[#E5E5E5] pt-4">
                     <Link
                       to={`/insights/${article.slug}`}
+                      aria-label={`${copy.readArticle} — ${article.title}`}
                       className="inline-flex min-h-[36px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#080808]"
                     >
                       <span>{copy.readArticle}</span>
