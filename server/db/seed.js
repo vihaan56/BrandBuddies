@@ -68,6 +68,19 @@ export async function seedInitialData(db) {
     }
   });
 
+  await db.transaction(async (tx) => {
+    const applied = await tx.run(
+      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+      ['studio-essay-05-label'],
+    );
+    if (applied.changes) {
+      await tx.run(
+        'UPDATE cms_blogs SET published_label = $1, updated_at = $2 WHERE slug = $3 AND published_label = $4',
+        ['Studio Essay 05', now, 'compare-website-development-quotes-india', 'Buyer’s Guide'],
+      );
+    }
+  });
+
   // 3. Seed initial projects from PROJECTS if empty
   const projectCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_projects');
   await db.transaction(async (tx) => {

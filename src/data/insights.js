@@ -3,7 +3,7 @@ export const INSIGHTS = [
     "title": "How to Compare Website Development Quotes in India",
     "slug": "compare-website-development-quotes-india",
     "category": "Website Development",
-    "publishedLabel": "Buyer’s Guide",
+    "publishedLabel": "Studio Essay 05",
     "readTime": "2 min read",
     "seoTitle": "How to Compare Website Development Quotes in India",
     "seoDescription": "Compare two website quotes in rupees, calculate your first-year cost and get a copyable checklist for scope, renewals and handover.",

@@ -131,7 +131,7 @@ async function createPostgresAdapter(connectionString) {
   // Each serverless instance used to repeat every schema and seed query.
   // Include the schema in the key and bump the seed version for data-only updates.
   const schema = SCHEMA_STATEMENTS.join(';\n');
-  const version = 'seed-v3-' + createHash('sha256').update(schema).digest('hex');
+  const version = 'seed-v4-' + createHash('sha256').update(schema).digest('hex');
   const check = 'SELECT name FROM content_updates WHERE name = $1';
   try {
     const ready = await adapter.get(check, [version]).catch(error => {
