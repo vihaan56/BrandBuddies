@@ -1716,7 +1716,7 @@ export function SettingsAdminPage() {
             <p className="break-words text-sm leading-6 text-neutral-600 sm:col-span-2">
               Use the web stream ID from <a className="underline" href="https://analytics.google.com/" target="_blank" rel="noreferrer">Google Analytics</a>.
               {' '}For a domain verified by DNS, leave the verification field empty.
-              {' '}After connecting your domain, submit https://www.brandbuddies.co.in/sitemap.xml
+              {' '}After connecting your domain, submit https://brandbuddies.co.in/sitemap.xml
               {' '}in <a className="underline" href="https://search.google.com/search-console" target="_blank" rel="noreferrer">Search Console</a>.
             </p>
           </div>

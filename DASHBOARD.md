@@ -35,3 +35,5 @@ Use `npm run dev` for local editing. Run `npm test` and `npm run build` before d
 - Keep the built-in `/api/contact` endpoint for dashboard capture. A custom `VITE_CONTACT_ENDPOINT` bypasses this handler. Configure `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL` for email notifications, or `CONTACT_WEBHOOK_URL` for webhook delivery. The public contact email and notification recipient are separate.
 - Check the inbox even when notifications are enabled. A saved request can succeed when notification delivery fails. A reservation requires the database. No external calendar or meeting link is created.
 - On the deployed site, verify a headline change in a second tab and a test enquiry in the inbox. An unavailable content API can cause a new visit to show the bundled starter content. Confirm that the production API and dashboard share the same database.
+
+BrandBuddies uses `https://brandbuddies.co.in`. Manage the permanent redirect from `www.brandbuddies.co.in` in Vercel Project Settings → Domains. Keep both domains connected.

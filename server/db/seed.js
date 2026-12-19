@@ -118,7 +118,7 @@ export async function seedInitialData(db) {
     if (!applied.changes) return;
     await tx.run(
       'UPDATE cms_seo SET robots_txt = replace(robots_txt, $1, $2) WHERE id = $3',
-      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://www.brandbuddies.co.in/sitemap.xml', 'global'],
+      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://brandbuddies.co.in/sitemap.xml', 'global'],
     );
     const fresh = !settingsRow && Number(projectCountRow?.count || 0) === 0;
     for (const p of PROJECTS) {
@@ -295,7 +295,7 @@ export async function seedInitialData(db) {
         '/images/hero-studio-1400.jpg',
         JSON.stringify([]),
         JSON.stringify({ includeInsights: true, includeProjects: true, includeServices: true, changeFreq: 'weekly' }),
-        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://www.brandbuddies.co.in/sitemap.xml\n',
+        'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brandbuddies.co.in/sitemap.xml\n',
         'system',
         now,
       ],

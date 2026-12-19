@@ -1,3 +1,5 @@
+import { siteOrigin } from '../../shared/siteOrigin.js';
+
 export class HttpError extends Error {
   constructor(status, code, message, extra = {}) {
     super(message);
@@ -150,7 +152,7 @@ export function verifyCsrf(req) {
 export function getAppOrigin(req) {
   const configured = process.env.APP_URL || process.env.VITE_SITE_URL;
   if (configured && configured.trim()) {
-    return configured.trim().replace(/\/$/, '');
+    return siteOrigin(configured);
   }
   const proto = req?.headers?.['x-forwarded-proto'] || 'http';
   const host = req?.headers?.['x-forwarded-host'] || req?.headers?.host || 'localhost:5173';

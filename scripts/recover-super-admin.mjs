@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { siteOrigin } from '../shared/siteOrigin.js';
 /**
  * Brand Buddies — Super Admin Emergency Account Recovery Script
  *
@@ -74,10 +75,7 @@ async function main() {
       metadata: { resetMfa },
     });
 
-    const baseUrl = (process.env.APP_URL || process.env.VITE_SITE_URL || 'http://localhost:5173').replace(
-      /\/$/,
-      '',
-    );
+    const baseUrl = siteOrigin(process.env.APP_URL || process.env.VITE_SITE_URL || 'http://localhost:5173');
     console.log('Super Admin recovery initialized. Existing sessions have been revoked.');
     console.log(`One-time recovery link (valid for 30 minutes):`);
     console.log(`${baseUrl}/admin/setup-password?token=${rawToken}`);

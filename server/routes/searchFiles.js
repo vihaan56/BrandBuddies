@@ -6,7 +6,7 @@ export async function searchFile(db, path) {
   if (path === '/robots.txt') {
     return {
       type: 'text/plain',
-      text: (seo?.robots_txt ?? 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://www.brandbuddies.co.in/sitemap.xml\n').replaceAll(
+      text: (seo?.robots_txt ?? 'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: https://brandbuddies.co.in/sitemap.xml\n').replaceAll(
         /https:\/\/(?:brand-buddies-six\.vercel\.app|(?:www\.)?brandbuddies\.co\.in)\/sitemap\.xml/gi,
         origin + '/sitemap.xml'
       ),

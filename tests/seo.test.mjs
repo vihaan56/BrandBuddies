@@ -5,7 +5,7 @@ import { siteOrigin } from '../shared/siteOrigin.js';
 import { searchFile } from '../server/routes/searchFiles.js';
 import { enquiryLink, readEnquiry } from '../src/utils/enquiry.js';
 
-const origin = 'https://www.brandbuddies.co.in';
+const origin = 'https://brandbuddies.co.in';
 test('production sitemap, robots and contact response agree even with legacy settings', async t => {
   const old = process.env.VITE_SITE_URL;
   t.after(() => {
@@ -14,9 +14,9 @@ test('production sitemap, robots and contact response agree even with legacy set
   });
   assert.equal(siteOrigin(), origin);
   assert.equal(siteOrigin('https://preview.example/'), 'https://preview.example');
-  process.env.VITE_SITE_URL = 'https://brandbuddies.co.in/';
+  process.env.VITE_SITE_URL = 'https://www.brandbuddies.co.in/';
   const db = {
-    get: async () => ({ robots_txt: 'Sitemap: https://brandbuddies.co.in/sitemap.xml' }),
+    get: async () => ({ robots_txt: 'Sitemap: https://www.brandbuddies.co.in/sitemap.xml' }),
     all: async () => [],
   };
   assert.equal((await searchFile(db, '/robots.txt')).text, 'Sitemap: ' + origin + '/sitemap.xml');

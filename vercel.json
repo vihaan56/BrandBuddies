@@ -1,13 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "brandbuddies.co.in" }],
-      "destination": "https://www.brandbuddies.co.in/:path*",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     { "source": "/robots.txt", "destination": "/api/router?__route=public/robots.txt" },
     { "source": "/sitemap.xml", "destination": "/api/router?__route=public/sitemap.xml" },
@@ -27,7 +19,7 @@
   "headers": [
     {
       "source": "/contact",
-      "headers": [{ "key": "Link", "value": "<https://www.brandbuddies.co.in/contact>; rel=\"canonical\"" }]
+      "headers": [{ "key": "Link", "value": "<https://brandbuddies.co.in/contact>; rel=\"canonical\"" }]
     },
     {
       "source": "/images/(.*)",

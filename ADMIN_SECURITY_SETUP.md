@@ -22,7 +22,7 @@ Configure these in `.env.local` for local dev or in Vercel Project Settings (nev
 | `DATABASE_URL` | **Required on Vercel / prod** | PostgreSQL connection string (`postgres://...`). When omitted locally, falls back to SQLite at `SQLITE_PATH`. |
 | `SQLITE_PATH` | Optional (local) | Custom SQLite file path (default: `.data/brandbuddies.db`). |
 | `MFA_ENCRYPTION_KEY` | Optional | Dedicated key for AES-256-GCM TOTP secret encryption (falls back to `AUTH_SECRET`). |
-| `APP_URL` | Recommended in prod | Canonical dashboard origin (e.g., `https://brandbuddies.in`) used when generating password setup/reset links. |
+| `APP_URL` | Recommended in prod | Canonical dashboard origin (e.g., `https://brandbuddies.co.in`) used when generating password setup/reset links. |
 | `INITIAL_SETUP_TOKEN` | Optional | Min 16-char one-time token to enable initial Super Admin web setup at `/admin/login` when no Super Admin exists yet. |
 | `RESEND_API_KEY` | Optional | Enables automatic email delivery for employee invitations and password resets. |
 | `CONTACT_FROM_EMAIL` | Optional | Sender email address for Resend (e.g., `Brand Buddies Security <security@yourdomain.com>`). |
