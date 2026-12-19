@@ -27,18 +27,19 @@ export async function seedInitialData(db) {
   // Settings are created last on first setup. Preserve collections emptied by editors.
   const settingsRow = await db.get('SELECT id FROM cms_settings WHERE id = $1', ['global']);
 
-  // Add the approved guide once, preserving later CMS edits and removals.
+  // Add approved guides once, preserving later CMS edits and removals.
   const blogCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_blogs');
   const freshBlogs = !settingsRow && Number(blogCountRow?.count || 0) === 0;
   await db.transaction(async (tx) => {
-    const guideSlug = 'compare-website-development-quotes-india';
-    const applied = await tx.run(
-      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
-      [guideSlug],
-    );
-    if (!applied.changes) return;
+    const approved = ['compare-website-development-quotes-india', 'one-page-vs-multi-page-website'];
     for (const item of INSIGHTS) {
-      if (!freshBlogs && item.slug !== guideSlug) continue;
+      if (approved.includes(item.slug)) {
+        const applied = await tx.run(
+          'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+          [item.slug],
+        );
+        if (!applied.changes) continue;
+      } else if (!freshBlogs) continue;
       await tx.run(
         `INSERT INTO cms_blogs (
           id, slug, title, category, read_time, published_label, excerpt, body_json,

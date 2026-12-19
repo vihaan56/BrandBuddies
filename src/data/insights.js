@@ -1,5 +1,34 @@
 export const INSIGHTS = [
   {
+    "title": "One-Page vs Multi-Page Website: Which Does Your Small Business Need?",
+    "slug": "one-page-vs-multi-page-website",
+    "category": "Website Development",
+    "publishedLabel": "Studio Essay 06",
+    "readTime": "2 min read",
+    "seoTitle": "One-Page vs Multi-Page Website for Small Businesses",
+    "seoDescription": "Compare two website layouts for a home bakery and use your last ten customer enquiries to decide which services deserve their own pages.",
+    "relatedServiceSlug": "website-development",
+    "excerpt": "Start with one page if most customers ask the same questions before ordering. Add pages when different buyers need different information to make a decision.",
+    "relatedProjectSlugs": [],
+    "body": [
+      "Imagine you run a home bakery in Bengaluru. On Monday, someone asks, “Can I pick up a box of six brownies on Saturday?” On Tuesday, an office manager asks, “Can you deliver 80 gift boxes to three offices with our logo on each sleeve?”",
+      "Both customers want brownies. Only one needs to know about artwork deadlines, bulk pricing and deliveries to multiple addresses. That difference can help you choose between a one-page and a multi-page website.",
+      "## When one page is enough",
+      "Suppose you sell three flavours of brownies for weekend pickup. Everyone orders the same way. You can give customers everything they need on one page, in the order they need it.",
+      "One-page site map: This week’s flavours → Box sizes and prices → Pickup location and times → Order on WhatsApp.",
+      "Put the order deadline beside the pickup time. If orders close on Thursday, customers should know that before they spend time choosing flavours. Then try the [five-second homepage test](/insights/why-minimalist-web-architecture-converts) to see whether a first-time visitor can find the next step on a phone.",
+      "## When to give an offer its own page",
+      "Now suppose corporate gifting becomes a regular part of the business. You could add bulk order details below the weekend menu, but you’d still have to tell office managers where to scroll. A dedicated page gives you a link you can send with your first reply.",
+      "Multi-page site map: Home → Weekend Brownies | Corporate Gifts | Pickup and Delivery.",
+      "On Weekend Brownies, show the current menu and a pickup button. On Corporate Gifts, show a sample branded box, minimum quantities and the deadline for sending artwork. Invite the buyer to request a quote with the quantity, delivery date and number of locations. Keep shared delivery details in one place so you only have to update them once.",
+      "## Try this with your last ten enquiries",
+      "For each message, finish this sentence: “This customer wanted ___, needed to know ___ and was ready to ___.”",
+      "Group the answers by the decision the customer was making. If the only difference is chocolate versus walnut, a menu section will probably do. If one group needs a quote to get budget approval while another is ready to pay, sketch a separate page for each.",
+      "When you [compare website development quotes](/insights/compare-website-development-quotes-india), ask what it would cost to launch with one page now and add the second offer later. Check whether you’ll be able to update both menus yourself.",
+      "Still deciding? Send Brand Buddies two typical customer questions with personal details removed. We’ll help you sketch a site map around the answers your buyers need."
+    ]
+  },
+  {
     "title": "How to Compare Website Development Quotes in India",
     "slug": "compare-website-development-quotes-india",
     "category": "Website Development",
