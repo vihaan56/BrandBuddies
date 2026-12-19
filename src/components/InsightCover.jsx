@@ -1,18 +1,66 @@
 import { useId } from 'react';
 
+const covers = new Map([
+  ['one-page-vs-multi-page-website', 'sitemap'],
+  ['compare-website-development-quotes-india', 'web'],
+  ['why-minimalist-web-architecture-converts', 'arches'],
+  ['technical-seo-foundations-before-scaling-ads', 'search'],
+  ['cohesive-visual-identity-for-growing-brands', 'type'],
+  ['aligning-campaigns-with-landing-page-strategy', 'target'],
+]);
+
+function SiteMapCover() {
+  return (
+    <g fill="#faf9f5">
+      <path d="M434 140V242M340 242V194H528V242" stroke="#faf9f5" strokeWidth="2" fill="none" />
+      <path d="M272 50V310" stroke="#aaa69d" strokeDasharray="4 6" />
+      <text x="272" y="191" textAnchor="middle" fontFamily="Georgia,serif" fontSize="32" fontStyle="italic" stroke="#191918" strokeWidth="12" paintOrder="stroke">vs</text>
+      {[[95,78,140,216],[364,66,140,93],[301,230,78,64],[395,230,78,64],[489,230,78,64]].map(([x,y,w,h],i) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <rect x="5" y="5" width={w} height={h} rx="5" fill="#191918" stroke="#aaa69d" />
+          <rect width={w} height={h} rx="5" />
+          <path d={`M0 14H${w}`} stroke="#191918" />
+          <path d="M8 7h1m5 0h1m5 0h1" stroke="#191918" strokeWidth="3" strokeLinecap="round" />
+          <g fill="#191918">
+            {i < 2 ? <>
+              <rect x="10" y="24" width="120" height="56" />
+              <circle cx="95" cy="52" r="21" fill="#faf9f5" />
+              <path d="M20 43h42m-42 7h32m-32 12h18" stroke="#faf9f5" strokeWidth="3" />
+            </> : <>
+              <rect x="8" y="23" width="24" height="31" fill={i===3?'#aaa69d':'#191918'} />
+              <path d="M39 29h30m-30 7h25m-25 7h19" stroke="#191918" strokeWidth="2" />
+            </>}
+            {i===0 && <>
+              <path d="M10 94h120m-120 8h92m-92 8h110" stroke="#191918" strokeWidth="3" />
+              <path d="M10 123h57v47H10zM73 123h57v47H73z" fill="#aaa69d" />
+              <rect x="42" y="184" width="56" height="17" />
+            </>}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// Give new posts a stable geometric print until custom artwork is assigned.
+function GeometricCover({ slug, ink }) {
+  const seed = Array.from(slug).reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 0);
+  return Array.from({ length: 16 }, (_, i) => (
+    <path key={i} fill={ink} transform={`translate(${200 + i%4*80} ${60 + Math.floor(i/4)*80}) rotate(${90*((seed >>> (2*i)) & 3)})`}
+      d="M-39 -39H39A78 78 0 0 1 -39 39Z" />
+  ));
+}
+
 // Scalable editorial covers for articles without photography.
 export default function InsightCover({ article }) {
   const id = useId();
-  const topic = article.category.toLowerCase();
-  const kind = article.slug.includes('minimalist') ? 'arches'
-    : topic.includes('seo') ? 'search' : topic.includes('brand') ? 'type'
-    : topic.includes('marketing') ? 'target' : 'web';
-  const dark = kind === 'type' || kind === 'target';
+  const kind = covers.get(article.slug);
+  const dark = kind === 'type' || kind === 'target' || kind === 'sitemap';
   const ink = dark ? '#f5f2eb' : '#171715';
   const paper = dark ? '#191918' : '#eae7df';
   const repeat = (n, render) => Array.from({ length: n }, (_, i) => render(i));
   return (
-    <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"
+    <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio={kind === "sitemap" ? "xMidYMid meet" : "xMidYMid slice"} style={{ backgroundColor: paper }}
       className="absolute inset-0 size-full transition-transform duration-700 motion-safe:group-hover:scale-105">
       <defs>
         <pattern id={id} width="16" height="16" patternUnits="userSpaceOnUse">
@@ -24,6 +72,8 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'sitemap' && <SiteMapCover />}
+      {!kind && <GeometricCover slug={article.slug} ink={ink} />}
       {kind === 'web' && (
         <g transform="translate(320 180) matrix(.9 -.34 .74 .56 0 0)">
           <path d="M-600 -104H600M-600 104H600M-165 -600V600M165 -600V600" stroke="#99958c" fill="none" strokeDasharray="5 5" />
