@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['how-to-write-a-local-service-page', 'local'],
   ['one-page-vs-multi-page-website', 'sitemap'],
   ['compare-website-development-quotes-india', 'web'],
   ['why-minimalist-web-architecture-converts', 'arches'],
@@ -8,6 +9,31 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function LocalServiceCover() {
+  return (
+    <g transform="rotate(-7 320 180)" fill="#171715">
+      <rect x="132" y="83" width="390" height="232" rx="12" />
+      <rect x="124" y="74" width="390" height="232" rx="12" fill="#faf9f5" stroke="#171715" strokeWidth="3" />
+      <path d="M124 102H514" stroke="#171715" strokeWidth="2" />
+      <path d="M142 88h1m11 0h1m11 0h1" stroke="#171715" strokeWidth="6" strokeLinecap="round" />
+      <text x="147" y="183" fontFamily="Georgia,serif" fontSize="52" letterSpacing="-3">Local.</text>
+      <path d="M150 201h119m-119 10h97m-97 10h110" stroke="#797770" strokeWidth="3" />
+      <rect x="150" y="243" width="79" height="21" />
+      <path d="M206 254h13m-5-5 5 5-5 5" stroke="#fff" fill="none" strokeWidth="1.5" />
+      <svg x="289" y="117" width="209" height="173" overflow="hidden">
+        <rect width="209" height="173" fill="#d0cdc4" />
+        <path d="M-5 48 216 0M-5 136 216 88M-5 173 216 125M17 -5 58 180M147 -5 188 180M102 108l16 72M-8 88l64-14" stroke="#fff" strokeWidth="7" />
+        <path d="M-5 152 102 108 224 157M102 108 78 -5" stroke="#fff" strokeWidth="15" fill="none" />
+        <path d="M22 146 102 108 88 44" fill="none" stroke="#171715" strokeDasharray="5 4" strokeWidth="3" />
+        <circle cx="22" cy="146" r="6" />
+      </svg>
+      <ellipse cx="391" cy="225" rx="30" ry="7" opacity=".25" />
+      <path d="M391 223C367 195 321 145 321 107a70 70 0 1 1 140 0c0 38-46 88-70 116Z" stroke="#faf9f5" strokeWidth="4" />
+      <circle cx="391" cy="107" r="27" fill="#faf9f5" />
+    </g>
+  );
+}
 
 function SiteMapCover() {
   return (
@@ -72,6 +98,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'local' && <LocalServiceCover />}
       {kind === 'sitemap' && <SiteMapCover />}
       {!kind && <GeometricCover slug={article.slug} ink={ink} />}
       {kind === 'web' && (
