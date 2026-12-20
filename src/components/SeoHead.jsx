@@ -26,7 +26,7 @@ export default function SeoHead({
   noIndex = false,
   structuredData = null,
 }) {
-  const { SITE_CONFIG, seo } = usePublicContent();
+  const { SITE_CONFIG, seo, metadata } = usePublicContent();
   const fullTitle = rawTitle
     ? title?.replaceAll('Brand Buddies', () => SITE_CONFIG.brandName)
     : title
@@ -37,6 +37,12 @@ export default function SeoHead({
       : `${SITE_CONFIG.brandName} — Digital Marketing & Website Development Agency India`;
 
   const serializedLd = structuredData ? JSON.stringify(structuredData) : '';
+
+  if (metadata) Object.assign(metadata, {
+    fullTitle, description, type, noIndex, structuredData,
+    canonical: toAbsoluteUrl(path), image: toAbsoluteUrl(image || SITE_CONFIG.defaultOgImage),
+    imageAlt, brand: SITE_CONFIG.brandName, verification: SITE_CONFIG.gscVerification,
+  });
 
   useEffect(() => {
     document.documentElement.lang = 'en';

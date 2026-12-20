@@ -11,7 +11,7 @@ import FinalCta from '../components/FinalCta';
 import { buildBreadcrumbSchema, buildOrganizationSchema, composeGraphSchema } from '../utils/seoSchema';
 
 export default function ProjectDetailPage() {
-  const { studio, identity, PROJECTS, getProjectBySlug, getServiceBySlug, SITE_CONFIG } =
+  const { studio, identity, PROJECTS, INSIGHTS, getProjectBySlug, getServiceBySlug, SITE_CONFIG } =
     usePublicContent();
   const copy = studio.copyProjectDetail;
   const { slug } = useParams();
@@ -44,6 +44,8 @@ export default function ProjectDetailPage() {
   const frameRatio = portrait ? 'aspect-[1179/1494]' : 'aspect-[4/3]';
   const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
   const nextProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
+  const reading = INSIGHTS.filter(post => post.relatedProjectSlugs?.includes(slug)
+    || project.serviceSlugs?.includes(post.relatedServiceSlug)).slice(0, 3);
   const relatedProjects = PROJECTS.filter((p) => p.slug !== project.slug);
   const usedServices = (project.serviceSlugs || []).map(getServiceBySlug).filter(Boolean);
 
@@ -431,6 +433,19 @@ export default function ProjectDetailPage() {
         </section>
       )}
 
+      {reading.length > 0 && (
+        <section className="mx-auto max-w-[1380px] px-5 py-12 sm:px-8 lg:px-12">
+          <h2 className="font-editorial text-3xl">Related insights</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {reading.map(post => (
+              <Link key={post.slug} to={'/insights/' + post.slug}
+                className="border border-neutral-200 p-5 hover:border-black">
+                {post.title} <ArrowUpRight aria-hidden="true" className="inline size-4" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <FinalCta />
     </div>
   );

@@ -30,3 +30,4 @@ secrets/
 *.sqlite*
 *.sql.gz
 *.dump
+/server/generated/

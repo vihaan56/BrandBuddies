@@ -6,16 +6,15 @@ const SESSION_KEY = 'bb_preloader_shown';
 
 export default function Preloader({ pending = false }) {
   const content = usePublicContent();
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return false;
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (pending || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
-      return !sessionStorage.getItem(SESSION_KEY);
+      setVisible(!sessionStorage.getItem(SESSION_KEY));
     } catch {
-      return true;
+      setVisible(true);
     }
-  });
+  }, [pending]);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {

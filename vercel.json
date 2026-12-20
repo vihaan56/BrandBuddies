@@ -11,10 +11,8 @@
       "source": "/api/(.*)",
       "destination": "/api/router?__route=$1"
     },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/admin/:path*", "destination": "/admin-shell.html" },
+    { "source": "/(.*)", "destination": "/api/page?__page=$1" }
   ],
   "headers": [
     {

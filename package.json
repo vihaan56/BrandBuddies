@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-renderer.mjs",
     "preview": "vite preview",
     "provision:super-admin": "node scripts/provision-super-admin.mjs",
     "recover:super-admin": "node scripts/recover-super-admin.mjs",

@@ -37,9 +37,10 @@
     />
     <meta name="twitter:image" content="https://brandbuddies.co.in/images/hero-studio-1400.jpg" />
 
+    <!-- PUBLIC_SNAPSHOT -->
     <script>
       // Request published content alongside the app, before React mounts.
-      if (!location.pathname.startsWith('/admin')) {
+      if (!document.getElementById('bb-public-data') && !location.pathname.startsWith('/admin')) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 8000);
         window.bbInitialContent = fetch('/api/public/content', {

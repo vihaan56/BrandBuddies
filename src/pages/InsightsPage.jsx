@@ -38,6 +38,7 @@ export default function InsightsPage() {
   const {
     studio,
     INSIGHTS,
+    PROJECTS,
     getInsightBySlug,
     getServiceBySlug,
     getProjectBySlug,
@@ -78,6 +79,10 @@ export default function InsightsPage() {
 
     const relatedService = getServiceBySlug(article.relatedServiceSlug);
     const relatedProjects = (article.relatedProjectSlugs || []).map(getProjectBySlug).filter(Boolean);
+    if (!relatedProjects.length && relatedService) {
+      const example = PROJECTS.find(project => project.serviceSlugs?.includes(relatedService.slug));
+      if (example) relatedProjects.push(example);
+    }
     const relatedArticles = INSIGHTS.filter((item) => item.slug !== article.slug).slice(0, 2);
 
     const articleStructuredData = composeGraphSchema(

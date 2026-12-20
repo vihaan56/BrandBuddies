@@ -19,6 +19,8 @@ export default function ServicesPage() {
     studio,
     identity,
     SERVICES,
+    INSIGHTS,
+    PROJECTS,
     getServiceBySlug,
     getProjectBySlug,
     getInsightBySlug,
@@ -59,8 +61,14 @@ export default function ServicesPage() {
     ];
 
     const relatedServices = SERVICES.filter((s) => s.slug !== activeService.slug);
-    const relatedProjects = (activeService.relatedProjects || []).map(getProjectBySlug).filter(Boolean);
-    const relatedInsights = (activeService.relatedInsights || []).map(getInsightBySlug).filter(Boolean);
+    const relatedProjects = [...new Set([
+      ...(activeService.relatedProjects || []).map(getProjectBySlug).filter(Boolean),
+      ...PROJECTS.filter(project => project.serviceSlugs?.includes(slug)),
+    ])];
+    const relatedInsights = [...new Set([
+      ...(activeService.relatedInsights || []).map(getInsightBySlug).filter(Boolean),
+      ...INSIGHTS.filter(post => post.relatedServiceSlug === slug),
+    ])];
 
     const serviceStructuredData = composeGraphSchema(
       buildOrganizationSchema(SITE_CONFIG),

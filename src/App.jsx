@@ -12,7 +12,7 @@ const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const InsightsPage = lazy(() => import('./pages/InsightsPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const AdminRoutes = lazy(() => import('./admin/AdminRoutes'));
+const AdminRoutes = import.meta.env.SSR ? null : lazy(() => import('./admin/AdminRoutes'));
 
 import Preloader from './components/Preloader';
 
@@ -43,15 +43,15 @@ function PublicLayoutRoutes() {
   );
 }
 
-export default function App() {
+export default function App({ Router = BrowserRouter, location, initial, metadata }) {
   return (
-    <BrowserRouter>
+    <Router location={location}>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/admin/*" element={<AdminRoutes />} />
-          <Route path="*" element={<PublicContentProvider loading={<PageFallback />}><PublicLayoutRoutes /></PublicContentProvider>} />
+          {AdminRoutes && <Route path="/admin/*" element={<AdminRoutes />} />}
+          <Route path="*" element={<PublicContentProvider initial={initial} metadata={metadata} loading={<PageFallback />}><PublicLayoutRoutes /></PublicContentProvider>} />
         </Routes>
       </Suspense>
-    </BrowserRouter>
+    </Router>
   );
 }

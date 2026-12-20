@@ -41,7 +41,7 @@ const lookup = (items) => (slug) => items.find((item) => item.slug === slug);
 
 export function publicContent({ projects, services, blogs, team, settings, seo, studio = sections }) {
   if (![projects, services, blogs, team].every(Array.isArray)) throw new Error('Invalid site content');
-  const site = { ...defaults, ...settings, defaultOgImage: seo?.ogImage || defaults.defaultOgImage };
+  const site = { ...defaults, ...settings, siteUrl: defaults.siteUrl, defaultOgImage: seo?.ogImage || defaults.defaultOgImage };
   if (site.headline === 'WEB DEVELOPMENT, SEO & DIGITAL BRAND GROWTH.')
     site.headline = defaults.headline;
   site.whatsappNumber = (site.whatsappNumber || '').replace(/\D/g, '');
@@ -84,8 +84,8 @@ function cachedContent() {
   return null;
 }
 
-export function PublicContentProvider({ children, loading }) {
-  const [value, setValue] = useState(cachedContent);
+export function PublicContentProvider({ children, loading, initial, metadata }) {
+  const [value, setValue] = useState(() => initial ? { ...publicContent(initial), metadata } : cachedContent());
   useEffect(() => {
     let request, timer, channel, previous;
     async function refresh(initial) {
@@ -135,9 +135,9 @@ export function PublicContentProvider({ children, loading }) {
     const poll = setInterval(() => {
       if (!document.hidden) schedule();
     }, 60000);
-    const initial = window.bbInitialContent;
-    refresh(initial);
-    queueMicrotask(() => { if (window.bbInitialContent === initial) delete window.bbInitialContent; });
+    const pending = window.bbInitialContent;
+    if (!initial) refresh(pending);
+    queueMicrotask(() => { if (window.bbInitialContent === pending) delete window.bbInitialContent; });
     return () => {
       clearTimeout(timer);
       clearInterval(poll);

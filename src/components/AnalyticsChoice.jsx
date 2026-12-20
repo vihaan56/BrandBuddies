@@ -7,13 +7,14 @@ const key = 'bb-analytics-choice';
 export default function AnalyticsChoice() {
   const { SITE_CONFIG: site } = usePublicContent();
   const { pathname, search } = useLocation();
-  const [choice, setChoice] = useState(() => {
-    try { return localStorage.getItem(key); } catch { return null; }
-  });
+  const [choice, setChoice] = useState(undefined);
+  useEffect(() => {
+    try { setChoice(localStorage.getItem(key)); } catch { setChoice(null); }
+  }, []);
   const [editing, setEditing] = useState(false);
   const id = site.gaMeasurementId;
   useEffect(() => {
-    trackPage(choice === 'yes' ? id : '');
+    if (choice !== undefined) trackPage(choice === 'yes' ? id : '');
   }, [choice, id, pathname, search]);
   useEffect(() => () => trackPage(''), []);
   function choose(value) {
@@ -21,7 +22,7 @@ export default function AnalyticsChoice() {
     setChoice(value);
     setEditing(false);
   }
-  if (!id) return null;
+  if (!id || choice === undefined) return null;
   if (choice && !editing) return (
     <button className="block w-full bg-black py-3 text-xs text-white" onClick={() => setEditing(true)}>
       Analytics preferences
