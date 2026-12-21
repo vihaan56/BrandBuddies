@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['whatsapp-enquiry-message-templates', 'chat'],
   ['how-to-write-a-local-service-page', 'local'],
   ['one-page-vs-multi-page-website', 'sitemap'],
   ['compare-website-development-quotes-india', 'web'],
@@ -9,6 +10,21 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function EnquiryCover() {
+  return (
+    <g transform="rotate(-8 320 180)" stroke="#171715" strokeWidth="3" strokeLinejoin="round">
+      <path d="M105 99 Q105 69 135 69 H363 Q393 69 393 99 V169 Q393 199 363 199 H191 L140 236 V199 H135 Q105 199 105 169Z" fill="#171715" transform="translate(7 8)" />
+      <path d="M105 99 Q105 69 135 69 H363 Q393 69 393 99 V169 Q393 199 363 199 H191 L140 236 V199 H135 Q105 199 105 169Z" fill="#faf9f5" />
+      <text x="140" y="154" fontFamily="Georgia,serif" fontSize="64" letterSpacing="-3" stroke="none">Price?</text>
+      <path d="M290 159 H501 Q533 159 533 191 V258 Q533 290 501 290 H491 V329 L437 290 H290 Q258 290 258 258 V191 Q258 159 290 159Z" fill="#171715" stroke="#eae7df" />
+      <g stroke="#faf9f5" fill="none" strokeLinecap="round">
+        <path d="M294 197h192m-192 21h153m-153 21h98" strokeWidth="6" />
+        <path d="M448 255l10 10 22-25m-14 18 7 7 22-25" strokeWidth="4" />
+      </g>
+    </g>
+  );
+}
 
 function LocalServiceCover() {
   return (
@@ -98,6 +114,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'chat' && <EnquiryCover />}
       {kind === 'local' && <LocalServiceCover />}
       {kind === 'sitemap' && <SiteMapCover />}
       {!kind && <GeometricCover slug={article.slug} ink={ink} />}
