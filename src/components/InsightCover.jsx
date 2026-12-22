@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['how-to-choose-portfolio-photos-for-your-homepage', 'contact-sheet'],
   ['whatsapp-enquiry-message-templates', 'chat'],
   ['how-to-write-a-local-service-page', 'local'],
   ['one-page-vs-multi-page-website', 'sitemap'],
@@ -10,6 +11,27 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function ContactSheetCover() {
+  return (
+    <g transform="rotate(-8 320 180)">
+      <rect x="104" y="61" width="448" height="260" fill="#171715" />
+      <rect x="95" y="52" width="448" height="260" fill="#faf9f5" stroke="#171715" strokeWidth="3" />
+      {[0, 1, 2, 3, 4, 5].map(i => (
+        <g key={i} transform={`translate(${110 + i % 3 * 142} ${67 + Math.floor(i / 3) * 118})`}>
+          <rect width="132" height="94" fill={i === 1 ? '#191918' : '#cbc8bf'} />
+          <g transform={i % 2 ? 'translate(132 0) scale(-1 1)' : undefined}>
+            <circle cx={26 + i * 9} cy="29" r={12 + i * 2} fill="#faf9f5" />
+            <path d={`M0 94V69L${73 + i * 7} 24L132 69V94Z`} fill="#8b8982" />
+            <path d={`M0 94V83L${28 + i * 8} 46L132 89V94Z`} fill={i === 1 ? '#faf9f5' : '#171715'} />
+          </g>
+          <text x="1" y="106" fontFamily="monospace" fontSize="10">0{i + 1}</text>
+        </g>
+      ))}
+      <path d="M376 54C306 20 222 58 237 124S398 192 407 113C413 66 363 39 297 52" fill="none" stroke="#aa442b" strokeWidth="5" strokeLinecap="round" />
+    </g>
+  );
+}
 
 function EnquiryCover() {
   return (
@@ -114,6 +136,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'contact-sheet' && <ContactSheetCover />}
       {kind === 'chat' && <EnquiryCover />}
       {kind === 'local' && <LocalServiceCover />}
       {kind === 'sitemap' && <SiteMapCover />}
