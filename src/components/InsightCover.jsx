@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['separate-service-pages-for-each-city', 'route-map'],
   ['how-to-choose-portfolio-photos-for-your-homepage', 'contact-sheet'],
   ['whatsapp-enquiry-message-templates', 'chat'],
   ['how-to-write-a-local-service-page', 'local'],
@@ -11,6 +12,29 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function RouteMapCover() {
+  const outline = 'M110 96L250 48L390 96L530 48V258L390 306L250 258L110 306Z';
+  return (
+    <g strokeLinejoin="round">
+      <path d={outline} fill="#171715" transform="translate(9 10)" />
+      {[110, 250, 390].map((x, i) => (
+        <g key={x} transform={`translate(${x} ${i === 1 ? 48 : 96}) skewY(${i === 1 ? 18.925 : -18.925})`}>
+          <rect width="140" height="210" fill={i === 1 ? '#b7b4ac' : '#faf9f5'} />
+          <path d="M0 42H140M0 98H140M0 160H140M34 0V210M102 0V210M0 201L140 11" stroke={i === 1 ? '#d6d3ca' : '#dedcd5'} strokeWidth="8" fill="none" />
+        </g>
+      ))}
+      <path d={outline} stroke="#171715" strokeWidth="3" fill="none" />
+      <path d="M170 222C160 112 230 94 310 181S451 222 469 125" stroke="#171715" strokeDasharray="9 6" strokeWidth="5" fill="none" />
+      {[[170,222],[310,181],[469,125]].map(([x,y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="17" fill="#171715" />
+          <circle cx={x} cy={y} r="7" fill="#faf9f5" />
+        </g>
+      ))}
+    </g>
+  );
+}
 
 function ContactSheetCover() {
   return (
@@ -136,6 +160,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'route-map' && <RouteMapCover />}
       {kind === 'contact-sheet' && <ContactSheetCover />}
       {kind === 'chat' && <EnquiryCover />}
       {kind === 'local' && <LocalServiceCover />}
