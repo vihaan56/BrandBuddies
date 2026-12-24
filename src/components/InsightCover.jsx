@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['how-to-track-leads-from-blog-posts', 'enquiry-log'],
   ['separate-service-pages-for-each-city', 'route-map'],
   ['how-to-choose-portfolio-photos-for-your-homepage', 'contact-sheet'],
   ['whatsapp-enquiry-message-templates', 'chat'],
@@ -12,6 +13,30 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function EnquiryLogCover() {
+  return (
+    <g transform="rotate(-8 320 180)" fill="#171715">
+      <rect x="164" y="66" width="340" height="248" rx="9" />
+      <rect x="156" y="57" width="340" height="248" rx="9" fill="#faf9f5" stroke="#171715" strokeWidth="3" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <rect key={i} x="142" y={78 + i * 32} width="32" height="8" rx="4" />
+      ))}
+      <text x="197" y="116" fontFamily="Georgia,serif" fontSize="43" letterSpacing="-2">Enquiries</text>
+      <path d="M196 134H470M196 170H470M196 206H470M196 242H470M196 278H470M245 134V278M390 134V278" stroke="#aaa69d" />
+      {[92, 62, 117, 79].map((w,i) => (
+        <g key={w} transform={`translate(210 ${152 + i * 36})`}>
+          <circle r="6" />
+          <path d={`M50 0h${w}`} stroke="#171715" strokeWidth="5" />
+        </g>
+      ))}
+      <g transform="rotate(15 445 200)">
+        <circle cx="445" cy="200" r="65" />
+        <path d="M411 202l22 22 47-52" fill="none" stroke="#faf9f5" strokeWidth="10" />
+      </g>
+    </g>
+  );
+}
 
 function RouteMapCover() {
   const outline = 'M110 96L250 48L390 96L530 48V258L390 306L250 258L110 306Z';
@@ -160,6 +185,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'enquiry-log' && <EnquiryLogCover />}
       {kind === 'route-map' && <RouteMapCover />}
       {kind === 'contact-sheet' && <ContactSheetCover />}
       {kind === 'chat' && <EnquiryCover />}

@@ -31,7 +31,7 @@ export async function seedInitialData(db) {
   const blogCountRow = await db.get('SELECT COUNT(*) AS count FROM cms_blogs');
   const freshBlogs = !settingsRow && Number(blogCountRow?.count || 0) === 0;
   await db.transaction(async (tx) => {
-    const approved = ['compare-website-development-quotes-india', 'one-page-vs-multi-page-website', 'how-to-write-a-local-service-page', 'whatsapp-enquiry-message-templates', 'how-to-choose-portfolio-photos-for-your-homepage', 'separate-service-pages-for-each-city'];
+    const approved = ['compare-website-development-quotes-india', 'one-page-vs-multi-page-website', 'how-to-write-a-local-service-page', 'whatsapp-enquiry-message-templates', 'how-to-choose-portfolio-photos-for-your-homepage', 'separate-service-pages-for-each-city', 'how-to-track-leads-from-blog-posts'];
     for (const item of INSIGHTS) {
       if (approved.includes(item.slug)) {
         const applied = await tx.run(
