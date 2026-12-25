@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['website-design-brief-template', 'brief'],
   ['how-to-track-leads-from-blog-posts', 'enquiry-log'],
   ['separate-service-pages-for-each-city', 'route-map'],
   ['how-to-choose-portfolio-photos-for-your-homepage', 'contact-sheet'],
@@ -13,6 +14,26 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function BriefCover() {
+  return (
+    <g stroke="#171715" strokeWidth="3" strokeLinejoin="round">
+      <g transform="rotate(-7 300 180)">
+        <path d="M148 72H452V316H148Z" fill="#171715" />
+        <path d="M138 62H442V306H138Z" fill="#faf9f5" />
+        <text x="162" y="127" fontFamily="Georgia,serif" fontSize="56" stroke="none" letterSpacing="-3">Brief.</text>
+        <path d="M162 148H418M162 180H253M162 195H225M162 210H241M162 256H218" />
+        <path d="M275 175H418V268H275ZM275 175L418 268M275 268L418 175" strokeWidth="2" fill="none" />
+        <path d="M162 246H223V265H162Z" fill="#171715" />
+      </g>
+      <g transform="translate(346 265) rotate(36)">
+        <path d="M0 0L-17-45V-255H17V-45Z" fill="#faf9f5" />
+        <path d="M-17-45V-232H17V-45Z M0 0L-6-16H6Z" fill="#171715" />
+        <path d="M-6-225V-50" stroke="#faf9f5" strokeWidth="2" />
+      </g>
+    </g>
+  );
+}
 
 function EnquiryLogCover() {
   return (
@@ -185,6 +206,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'brief' && <BriefCover />}
       {kind === 'enquiry-log' && <EnquiryLogCover />}
       {kind === 'route-map' && <RouteMapCover />}
       {kind === 'contact-sheet' && <ContactSheetCover />}
