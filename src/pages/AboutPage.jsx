@@ -1,3 +1,4 @@
+import FounderPortrait, { getFounders } from '../components/FounderPortrait';
 import { Testimonials } from '../components/StudioSections';
 import { usePublicContent } from '../PublicContent';
 import { Link } from 'react-router-dom';
@@ -18,11 +19,7 @@ export default function AboutPage() {
   const { studio, identity, PROCESS_STAGES, TEAM_MEMBERS, PROJECTS, SITE_CONFIG, getServiceBySlug } =
     usePublicContent();
   const copy = studio.copyAbout;
-  const founders = ['founder', 'coFounder'].map(key => ({
-    name: copy[key + 'Name'],
-    role: copy[key + 'Role'],
-    photo: copy[key + 'Photo'],
-  }));
+  const founders = getFounders(copy);
   const team = TEAM_MEMBERS.filter(member =>
     !founders.some(person => person.name.trim().toLowerCase() === member.name.trim().toLowerCase())
   );
@@ -63,14 +60,7 @@ export default function AboutPage() {
           <div className="mx-auto grid max-w-[960px] gap-5 sm:grid-cols-2 sm:gap-7">
             {founders.map(({ name, role, photo }) => (
               <figure key={role} className="relative isolate mx-auto flex aspect-[4/5] w-full max-w-[460px] items-end overflow-hidden rounded-2xl bg-stone-800 sm:aspect-[9/10]">
-                <img src={photo} alt={name} width="720" height="900"
-                  className="absolute inset-0 -z-10 h-full w-full object-cover"
-                  style={photo === '/images/vihaan-chhabra.webp'
-                    ? { transform: 'scale(1.48)', transformOrigin: '50% 60%' }
-                    : photo === '/images/sonia.webp'
-                      ? { objectPosition: 'center 33%' }
-                      : undefined}
-                />
+                <FounderPortrait name={name} photo={photo} />
                 <figcaption className="w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-6 pt-20 text-white sm:px-8 sm:pb-8">
                   <p className="text-[11px] font-medium uppercase tracking-[0.22em]">{role}</p>
                   <h2 className="mt-1 font-editorial text-[clamp(1.75rem,4vw,2.75rem)] leading-tight tracking-editorial">{name}</h2>

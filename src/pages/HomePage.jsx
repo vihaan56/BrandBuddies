@@ -1,3 +1,4 @@
+import FounderPortrait, { getFounders } from '../components/FounderPortrait';
 import { enquiryLink } from '../utils/enquiry';
 import { Audit, Packages, Testimonials, Questions } from '../components/StudioSections';
 import { offers } from '../../shared/studio';
@@ -152,42 +153,31 @@ export default function HomePage() {
 
       {/* 2. ABOUT INTRODUCTION */}
       {identity.showAbout && (
-        <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-28 lg:py-32">
-          <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-              <div className="scroll-reveal-block lg:col-span-6">
-                <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-                  About {SITE_CONFIG.brandName}
-                </p>
-                <h2 className="mt-5 font-editorial text-3xl leading-[1.08] tracking-editorial text-[#080808] sm:text-5xl">
-                  {copy.goodDesignGetsAttentionGreat}
-                </h2>
-                <p className="mt-6 text-base leading-relaxed text-[#595959] sm:text-lg">
-                  {copy.studioIntroduction}
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-[#595959]">
-                  {copy.weThenPlanHowCustomers}
-                </p>
-
-                <div className="mt-8">
-                  <ArrowButton to="/about" variant="secondary">
-                    {copy.ourStory}
-                  </ArrowButton>
-                </div>
-              </div>
-
-              <div className="scroll-reveal-block lg:col-span-6">
-                <div className="editorial-image-frame aspect-[4/5] border border-[#E5E5E5]">
-                  <EditorialImage
-                    basePath={identity.aboutImage}
-                    alt={identity.aboutAlt}
-                    width={1400}
-                    height={1867}
-                    sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="h-full w-full object-cover grayscale"
-                  />
-                </div>
-              </div>
+        <section aria-labelledby="home-founders" className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-20 lg:py-24">
+          <div className="mx-auto max-w-3xl px-5 text-center sm:px-8 lg:max-w-5xl">
+            <h2 id="home-founders" className="scroll-mt-28 font-editorial text-[clamp(1.9rem,8vw,4.5rem)] leading-[1.12] tracking-editorial">
+              {studio.copyAbout.founderHeading}.
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-[#595959] sm:text-lg">
+              {studio.copyAbout.founderIntro}
+            </p>
+            <div className="mx-auto mt-8 grid max-w-[480px] grid-cols-1 gap-10 sm:mt-12 lg:max-w-[900px] lg:grid-cols-2">
+              {getFounders(studio.copyAbout).map(({ name, role, photo }) => (
+                <figure key={role}>
+                  <div className="relative isolate aspect-[4/5] overflow-hidden bg-stone-200 grayscale">
+                    <FounderPortrait name={name} photo={photo} loading="lazy" />
+                  </div>
+                  <figcaption className="mt-5">
+                    <h3 className="font-editorial text-3xl leading-tight tracking-editorial sm:text-4xl">{name}</h3>
+                    <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">{role}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="mt-9 sm:mt-12">
+              <ArrowButton to="/about" variant="secondary" className="w-full sm:w-auto">
+                {copy.ourStory}
+              </ArrowButton>
             </div>
           </div>
         </section>
