@@ -45,3 +45,25 @@ test('existing sites get Richa once and use the new sitemap domain', async t => 
   await seedInitialData(db);
   assert.ok(!(await searchFile(db, '/sitemap.xml')).text.includes('richa-makeovers'));
 });
+
+test('existing sites receive the café and portfolio once and retain project edits', async t => {
+  const db = await createDatabase({ databaseUrl: '', sqlitePath: ':memory:' });
+  t.after(() => db.close());
+  await db.run("DELETE FROM cms_projects WHERE slug IN ('banarasi-kulhad-cafe', 'portfolio-web')");
+  await db.run("DELETE FROM content_updates WHERE name = 'cafe-and-portfolio-v1'");
+  await seedInitialData(db);
+  const { body } = await handlePublicContentRoute(db);
+  const xml = (await searchFile(db, '/sitemap.xml')).text;
+  for (const slug of ['banarasi-kulhad-cafe', 'portfolio-web']) {
+    const matches = body.projects.filter(p => p.slug === slug);
+    assert.equal(matches.length, 1);
+    assert.match(matches[0].mockup.liveUrl, /^https:/);
+    assert.ok(xml.includes('/work/' + slug));
+  }
+  await db.run("UPDATE cms_projects SET title = 'Edited portfolio' WHERE slug = 'portfolio-web'");
+  await db.run("DELETE FROM cms_projects WHERE slug = 'banarasi-kulhad-cafe'");
+  await seedInitialData(db);
+  const { projects } = (await handlePublicContentRoute(db)).body;
+  assert.equal(projects.find(p => p.slug === 'portfolio-web').title, 'Edited portfolio');
+  assert.ok(!projects.some(p => p.slug === 'banarasi-kulhad-cafe'));
+});

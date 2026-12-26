@@ -115,14 +115,22 @@ export async function seedInitialData(db) {
       'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
       ['richa-makeovers-v1'],
     );
-    if (!applied.changes) return;
-    await tx.run(
-      'UPDATE cms_seo SET robots_txt = replace(robots_txt, $1, $2) WHERE id = $3',
-      ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://brandbuddies.co.in/sitemap.xml', 'global'],
+    const additions = await tx.run(
+      'INSERT INTO content_updates (name) VALUES ($1) ON CONFLICT (name) DO NOTHING',
+      ['cafe-and-portfolio-v1'],
     );
-    const fresh = !settingsRow && Number(projectCountRow?.count || 0) === 0;
+    if (!applied.changes && !additions.changes) return;
+    if (applied.changes) {
+      await tx.run(
+        'UPDATE cms_seo SET robots_txt = replace(robots_txt, $1, $2) WHERE id = $3',
+        ['https://brand-buddies-six.vercel.app/sitemap.xml', 'https://brandbuddies.co.in/sitemap.xml', 'global'],
+      );
+    }
+    const fresh = applied.changes && !settingsRow && Number(projectCountRow?.count || 0) === 0;
     for (const p of PROJECTS) {
-      if (!fresh && p.slug !== 'richa-makeovers') continue;
+      const includeRicha = applied.changes && p.slug === 'richa-makeovers';
+      const includeNew = additions.changes && ['banarasi-kulhad-cafe', 'portfolio-web'].includes(p.slug);
+      if (!fresh && !includeRicha && !includeNew) continue;
       await tx.run(
         `INSERT INTO cms_projects (
           id, slug, title, category, status_label, year, location, image_base, image_alt,
