@@ -154,22 +154,22 @@ export default function HomePage() {
       {/* 2. ABOUT INTRODUCTION */}
       {identity.showAbout && (
         <section aria-labelledby="home-founders" className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-3xl px-5 text-center sm:px-8 lg:max-w-5xl">
+          <div className="mx-auto max-w-3xl px-5 text-center sm:px-8 lg:max-w-[1380px] lg:px-12">
             <h2 id="home-founders" className="scroll-mt-28 font-editorial text-[clamp(1.9rem,8vw,4.5rem)] leading-[1.12] tracking-editorial">
               {studio.copyAbout.founderHeading}.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-[#595959] sm:text-lg">
               {studio.copyAbout.founderIntro}
             </p>
-            <div className="mx-auto mt-8 grid max-w-[480px] grid-cols-1 gap-10 sm:mt-12 lg:max-w-[900px] lg:grid-cols-2">
+            <div className="mx-auto mt-8 grid max-w-[480px] grid-cols-1 gap-10 sm:mt-12 lg:max-w-none lg:grid-cols-2 lg:gap-8">
               {getFounders(studio.copyAbout).map(({ name, role, photo }) => (
                 <figure key={role}>
-                  <div className="relative isolate aspect-[4/5] overflow-hidden bg-stone-200 grayscale">
+                  <div className="relative isolate aspect-[4/5] overflow-hidden bg-stone-200 grayscale lg:aspect-[1/1] lg:[&>img]:object-[50%_33%]">
                     <FounderPortrait name={name} photo={photo} loading="lazy" />
                   </div>
-                  <figcaption className="mt-5">
+                  <figcaption className="mt-5 lg:flex lg:items-center lg:justify-between lg:gap-4 lg:border-b lg:border-black/20 lg:pb-5 lg:text-left">
                     <h3 className="font-editorial text-3xl leading-tight tracking-editorial sm:text-4xl">{name}</h3>
-                    <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">{role}</p>
+                    <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959] lg:mt-0">{role}</p>
                   </figcaption>
                 </figure>
               ))}
