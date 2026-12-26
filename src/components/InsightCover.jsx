@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['how-to-choose-a-memorable-brand-name', 'name-tag'],
   ['website-design-brief-template', 'brief'],
   ['how-to-track-leads-from-blog-posts', 'enquiry-log'],
   ['separate-service-pages-for-each-city', 'route-map'],
@@ -14,6 +15,22 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function NameTagCover() {
+  const tag = 'M126 94H425L512 166V204L425 276H126Z';
+  return (
+    <g transform="rotate(-13 320 180)" fill="#171715" strokeLinejoin="round">
+      <path d={tag} transform="translate(6 11)" />
+      <path d={tag} fill="#faf9f5" stroke="#171715" strokeWidth="3" />
+      <path d="M399 95V275" stroke="#99958c" strokeDasharray="6 5" strokeWidth="2" />
+      <text x="150" y="207" fontFamily="Georgia,serif" fontSize="79" letterSpacing="-5">Name?</text>
+      <path d="M152 229Q256 220 371 229" fill="none" stroke="#aa442b" strokeWidth="5" />
+      <circle cx="456" cy="185" r="19" />
+      <circle cx="456" cy="185" r="11" fill="#eae7df" />
+      <path d="M456 185C575 64 640 183 540 205S440 192 456 185" fill="none" stroke="#171715" strokeWidth="4" />
+    </g>
+  );
+}
 
 function BriefCover() {
   return (
@@ -206,6 +223,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'name-tag' && <NameTagCover />}
       {kind === 'brief' && <BriefCover />}
       {kind === 'enquiry-log' && <EnquiryLogCover />}
       {kind === 'route-map' && <RouteMapCover />}
