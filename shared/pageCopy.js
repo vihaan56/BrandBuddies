@@ -19,6 +19,15 @@ export const principles = [
 
 export const pageCopy = {
   copyAbout: {
+    founderHeading: 'Meet the founders',
+    founderIntro: 'We’re Vihaan and Sonia. At Brand Buddies, we build websites and run digital campaigns for small businesses across India.',
+    founderName: 'Vihaan Chhabra',
+    founderRole: 'Founder',
+    founderPhoto: '/images/vihaan-chhabra.webp',
+    coFounderName: 'Sonia',
+    coFounderRole: 'Co-founder',
+    coFounderPhoto: '/images/sonia.webp',
+    founderContact: 'Talk to us',
     teamApproach:
       'You work with one team from the first strategy call through launch and ongoing marketing.',
     aboutTheStudio: 'About The Studio',
@@ -26,9 +35,9 @@ export const pageCopy = {
     brandBuddiesIsAnIndependent:
       'Brand Buddies is an independent digital marketing and website development agency based in India. We partner with startups, entrepreneurs, and small businesses that want their online presence to reflect the real caliber of their work.',
     ourPhilosophy: 'Our Philosophy',
-    clarityIsTheHighestForm: 'Clarity is the highest form of luxury on the web.',
+    clarityIsTheHighestForm: 'What should a visitor do next?',
     manyGrowingBusinessesStruggleWith:
-      'Many growing businesses struggle with fragmented digital efforts—one vendor builds a slow template website, another runs disconnected social posts, and nobody owns the overall brand impression.',
+      'For a salon, it might be booking a bridal consultation. For a local business, it might be asking for a quote. We start with that action and work backwards, from the contact form to the ad that brought someone to your site.',
     exploreCapabilities: 'Explore Capabilities',
     viewConceptWork: 'View our work',
     whatMakesUsDifferent: 'What Makes Us Different',

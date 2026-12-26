@@ -18,6 +18,14 @@ export default function AboutPage() {
   const { studio, identity, PROCESS_STAGES, TEAM_MEMBERS, PROJECTS, SITE_CONFIG, getServiceBySlug } =
     usePublicContent();
   const copy = studio.copyAbout;
+  const founders = ['founder', 'coFounder'].map(key => ({
+    name: copy[key + 'Name'],
+    role: copy[key + 'Role'],
+    photo: copy[key + 'Photo'],
+  }));
+  const team = TEAM_MEMBERS.filter(member =>
+    !founders.some(person => person.name.trim().toLowerCase() === member.name.trim().toLowerCase())
+  );
   const breadcrumbItems = [
     { label: 'Home', to: '/' },
     { label: 'About', to: '/about' },
@@ -26,7 +34,7 @@ export default function AboutPage() {
   const aboutStructuredData = composeGraphSchema(
     buildOrganizationSchema(SITE_CONFIG),
     buildBreadcrumbSchema(breadcrumbItems),
-    ...buildTeamPersonSchemas(TEAM_MEMBERS)
+    ...buildTeamPersonSchemas([...founders, ...team])
   );
 
   return (
@@ -41,29 +49,47 @@ export default function AboutPage() {
         structuredData={aboutStructuredData}
       />
 
-      {/* Editorial Header */}
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] pb-9 pt-4 sm:pb-24 sm:pt-20">
+      <section className="bg-[#faf9f6] pb-10 pt-4 sm:pb-16 sm:pt-6">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <Breadcrumbs items={breadcrumbItems} />
-
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
-            {copy.aboutTheStudio}
-          </p>
-          <h1 className="mt-5 max-w-5xl font-editorial text-4xl leading-[1.1] sm:leading-[1.02] tracking-editorial text-[#080808] sm:text-6xl lg:text-7xl">
-            {copy.anIndependentDigitalGrowthStudio}
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
-            {copy.brandBuddiesIsAnIndependent}
-          </p>
+          <header className="mx-auto max-w-4xl pb-7 pt-5 text-center sm:pb-10">
+            <h1 className="font-editorial text-[clamp(1.9rem,9vw,5rem)] leading-[1.12] tracking-editorial">
+              {copy.founderHeading}<span className="text-[#a44a2d]">.</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-relaxed text-[#504e49] sm:text-lg">
+              {copy.founderIntro}
+            </p>
+          </header>
+          <div className="mx-auto grid max-w-[960px] gap-5 sm:grid-cols-2 sm:gap-7">
+            {founders.map(({ name, role, photo }) => (
+              <figure key={role} className="relative isolate mx-auto flex aspect-[4/5] w-full max-w-[460px] items-end overflow-hidden rounded-2xl bg-stone-800 sm:aspect-[9/10]">
+                <img src={photo} alt={name} width="720" height="900"
+                  className="absolute inset-0 -z-10 h-full w-full object-cover"
+                  style={photo === '/images/vihaan-chhabra.webp'
+                    ? { transform: 'scale(1.48)', transformOrigin: '50% 60%' }
+                    : photo === '/images/sonia.webp'
+                      ? { objectPosition: 'center 33%' }
+                      : undefined}
+                />
+                <figcaption className="w-full bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-6 pt-20 text-white sm:px-8 sm:pb-8">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.22em]">{role}</p>
+                  <h2 className="mt-1 font-editorial text-[clamp(1.75rem,4vw,2.75rem)] leading-tight tracking-editorial">{name}</h2>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-8 flex justify-center">
+            <ArrowButton to="/contact" className="w-full max-w-[460px] sm:w-auto">{copy.founderContact}</ArrowButton>
+          </div>
         </div>
       </section>
 
       {/* Philosophy Split */}
-      <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-28">
+      <section className="border-b border-[#E5E5E5] bg-white py-12 sm:py-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-5">
-              <div className="editorial-image-frame aspect-[4/5] border border-[#E5E5E5]">
+          <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-16">
+            <div className="order-last lg:order-first lg:col-span-5">
+              <div className="editorial-image-frame aspect-[4/3] rounded-2xl lg:aspect-[4/5] border border-[#E5E5E5]">
                 <EditorialImage
                   basePath={identity.aboutImage}
                   alt={identity.aboutAlt}
@@ -86,7 +112,7 @@ export default function AboutPage() {
                 {copy.manyGrowingBusinessesStruggleWith}
               </p>
               <p className="mt-4 text-base leading-relaxed text-[#595959]">{copy.teamApproach}</p>
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
                 <ArrowButton to="/services" variant="primary">
                   {copy.exploreCapabilities}
                 </ArrowButton>
@@ -100,7 +126,7 @@ export default function AboutPage() {
       </section>
 
       {/* What Makes Us Different */}
-      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-28">
+      <section className="border-b border-[#E5E5E5] bg-[#FFFFFF] py-12 sm:py-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#595959]">
             {copy.whatMakesUsDifferent}
@@ -109,9 +135,9 @@ export default function AboutPage() {
             {copy.builtForBusinessesWhoValue}
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-px border border-[#E5E5E5] bg-[#E5E5E5] md:grid-cols-2">
+          <div className="mt-10 grid gap-x-16 md:grid-cols-2">
             {studio.principles.map((item, idx) => (
-              <div key={item.title} className="bg-[#FFFFFF] p-8 sm:p-10">
+              <div key={item.title} className="border-t border-black/20 py-7">
                 <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#595959]">
                   0{idx + 1}
                 </span>
@@ -124,8 +150,8 @@ export default function AboutPage() {
       </section>
 
       {/* OUR TEAM */}
-      {TEAM_MEMBERS.length > 0 && (
-        <section className="border-b border-[#E5E5E5] bg-[#F5F4F0] py-12 sm:py-28">
+      {team.length > 0 && (
+        <section className="border-b border-[#E5E5E5] bg-white py-12 sm:py-20">
           <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
             <div className="flex flex-col justify-between gap-6 border-b border-[#E5E5E5] pb-8 md:flex-row md:items-end">
               <div>
@@ -142,7 +168,7 @@ export default function AboutPage() {
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {TEAM_MEMBERS.map((member) => (
+              {team.map((member) => (
                 <article
                   key={member.index}
                   className="flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-6"
@@ -225,7 +251,7 @@ export default function AboutPage() {
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {PROJECTS.map((project) => (
                 <Link
                   key={project.slug}
@@ -253,7 +279,7 @@ export default function AboutPage() {
       )}
 
       {/* Working Process */}
-      <section className="dark-surface bg-[#080808] py-12 text-[#FFFFFF] sm:py-28">
+      <section className="dark-surface bg-[#080808] py-12 text-[#FFFFFF] sm:py-20">
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFFFFF]/55">
             {copy.workingProcess}
