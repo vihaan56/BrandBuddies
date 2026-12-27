@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['google-search-console-query-analysis', 'queries'],
   ['how-to-choose-a-memorable-brand-name', 'name-tag'],
   ['website-design-brief-template', 'brief'],
   ['how-to-track-leads-from-blog-posts', 'enquiry-log'],
@@ -15,6 +16,24 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function QueryCover() {
+  return (
+    <g transform="rotate(-7 320 180)" stroke="#171715" strokeWidth="3">
+      <path d="M256 94C350 94 310 180 414 180H256M256 266C350 266 310 180 414 180" fill="none" />
+      {['how', 'when', 'why'].map((word, i) => (
+        <g key={word} transform={`translate(100 ${64 + i * 86})`}>
+          <rect width="181" height="60" rx="30" fill="#faf9f5" />
+          <circle cx="30" cy="28" r="10" fill="none" />
+          <path d="M37 35l9 9" />
+          <text x="60" y="40" fontSize="34" fontFamily="Georgia,serif" stroke="none">{word}…</text>
+        </g>
+      ))}
+      <circle cx="448" cy="180" r="93" fill="#171715" />
+      <text x="448" y="232" textAnchor="middle" fontSize="160" fontFamily="Georgia,serif" fill="#faf9f5" stroke="none">?</text>
+    </g>
+  );
+}
 
 function NameTagCover() {
   const tag = 'M126 94H425L512 166V204L425 276H126Z';
@@ -223,6 +242,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'queries' && <QueryCover />}
       {kind === 'name-tag' && <NameTagCover />}
       {kind === 'brief' && <BriefCover />}
       {kind === 'enquiry-log' && <EnquiryLogCover />}
