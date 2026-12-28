@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['online-booking-vs-phone-booking-for-salons', 'salon-calendar'],
   ['google-search-console-query-analysis', 'queries'],
   ['how-to-choose-a-memorable-brand-name', 'name-tag'],
   ['website-design-brief-template', 'brief'],
@@ -16,6 +17,23 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function SalonCalendarCover() {
+  return (
+    <g transform="rotate(-7 320 180)" fill="#171715" stroke="#171715">
+      <rect x="143" y="67" width="270" height="230" rx="14" />
+      <rect x="134" y="57" width="270" height="230" rx="14" fill="#faf9f5" strokeWidth="3" />
+      <path d="M134 111H404" strokeWidth="3" />
+      {[184,269,354].map(x => <path key={x} d={`M${x} 44v33`} strokeWidth="11" strokeLinecap="round" />)}
+      <text x="269" y="245" fontFamily="Georgia,serif" fontSize="143" textAnchor="middle">15</text>
+      <g transform="translate(449 191) rotate(23)">
+        <path d="M-36 75L48-129Q58-108 28-40L-23 80ZM36 75L-48-129Q-58-108-28-40L23 80Z" stroke="#faf9f5" strokeWidth="2" />
+        <circle r="6" fill="#faf9f5" />
+        {[-40,40].map(x => <circle key={x} cx={x} cy="96" r="25" fill="none" strokeWidth="11" />)}
+      </g>
+    </g>
+  );
+}
 
 function QueryCover() {
   return (
@@ -242,6 +260,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'salon-calendar' && <SalonCalendarCover />}
       {kind === 'queries' && <QueryCover />}
       {kind === 'name-tag' && <NameTagCover />}
       {kind === 'brief' && <BriefCover />}
