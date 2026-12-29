@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['how-to-turn-customer-feedback-into-a-case-study', 'case-study'],
   ['online-booking-vs-phone-booking-for-salons', 'salon-calendar'],
   ['google-search-console-query-analysis', 'queries'],
   ['how-to-choose-a-memorable-brand-name', 'name-tag'],
@@ -17,6 +18,21 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function CaseStudyCover() {
+  return (
+    <g transform="rotate(-8 320 180)" fill="#171715">
+      <rect x="153" y="83" width="358" height="213" transform="rotate(14 332 190)" />
+      <rect x="141" y="70" width="358" height="213" fill="#faf9f5" stroke="#171715" strokeWidth="3" />
+      {[0, 80].map(offset => (
+        <path key={offset} transform={`translate(${offset} 0)`}
+          d="M242 113Q184 139 184 199A33 33 0 1 0 210 167Q217 142 249 127Z" />
+      ))}
+      <path d="M360 126H464M360 146H448M360 166H464M360 186H427" stroke="#171715" strokeWidth="5" />
+      <path d="M355 223q25-43 15 2t32-9q-8 27 15 6t18 3l32-8" fill="none" stroke="#aa442b" strokeWidth="4" strokeLinecap="round" />
+    </g>
+  );
+}
 
 function SalonCalendarCover() {
   return (
@@ -260,6 +276,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'case-study' && <CaseStudyCover />}
       {kind === 'salon-calendar' && <SalonCalendarCover />}
       {kind === 'queries' && <QueryCover />}
       {kind === 'name-tag' && <NameTagCover />}
