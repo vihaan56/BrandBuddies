@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['out-of-stock-product-pages-seo', 'sold-out'],
   ['how-to-turn-customer-feedback-into-a-case-study', 'case-study'],
   ['online-booking-vs-phone-booking-for-salons', 'salon-calendar'],
   ['google-search-console-query-analysis', 'queries'],
@@ -18,6 +19,24 @@ const covers = new Map([
   ['cohesive-visual-identity-for-growing-brands', 'type'],
   ['aligning-campaigns-with-landing-page-strategy', 'target'],
 ]);
+
+function SoldOutCover() {
+  return (
+    <g transform="rotate(-9 320 180)">
+      {[3, 2, 1, 0].map(i => (
+        <g key={i} transform={`translate(320 ${145 + 23 * i})`} stroke="#171715" strokeWidth="3">
+          <path d="M-172 0Q-159 83 0 83T172 0Z" fill="#faf9f5" />
+          <ellipse rx="172" ry="67" fill="#faf9f5" />
+          <ellipse rx="139" ry="49" fill="#202b40" />
+        </g>
+      ))}
+      <g transform="rotate(20 320 170)">
+        <rect x="188" y="132" width="264" height="76" fill="#faf9f5" stroke="#171715" strokeWidth="4" />
+        <text x="320" y="184" textAnchor="middle" fontFamily="Georgia,serif" fontSize="42" fill="#171715">SOLD OUT</text>
+      </g>
+    </g>
+  );
+}
 
 function CaseStudyCover() {
   return (
@@ -276,6 +295,7 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'sold-out' && <SoldOutCover />}
       {kind === 'case-study' && <CaseStudyCover />}
       {kind === 'salon-calendar' && <SalonCalendarCover />}
       {kind === 'queries' && <QueryCover />}
