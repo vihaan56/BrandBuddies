@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['logo-refresh-vs-rebrand', 'gift-box'],
   ['out-of-stock-product-pages-seo', 'sold-out'],
   ['how-to-turn-customer-feedback-into-a-case-study', 'case-study'],
   ['online-booking-vs-phone-booking-for-salons', 'salon-calendar'],
@@ -295,6 +296,19 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'gift-box' && (
+        <g transform="rotate(-9 320 180)" stroke="#171715" strokeWidth="3" strokeLinejoin="round">
+          <rect x="162" y="94" width="346" height="210" fill="#171715" />
+          <rect x="145" y="75" width="346" height="210" fill="#285647" />
+          <rect x="157" y="87" width="322" height="186" fill="none" stroke="#dabe83" strokeWidth="2" />
+          <path fill="#f7efdc" d="M145 164h346v32H145z" />
+          <circle cx="318" cy="180" r="80" fill="#dabe83" />
+          <circle cx="318" cy="180" r="72" fill="#f7efdc" />
+          {[293, 343, 318].map((x,i) => <circle key={x} cx={x} cy={i === 2 ? 153 : 171} r="19" fill="#dabe83" />)}
+          <path d="M264 176h108q-9 43-54 43t-54-43Z" fill="#285647" />
+          <path d="M294 225h48M318 116v10m-28-3 6 10m50-10-6 10" fill="none" />
+        </g>
+      )}
       {kind === 'sold-out' && <SoldOutCover />}
       {kind === 'case-study' && <CaseStudyCover />}
       {kind === 'salon-calendar' && <SalonCalendarCover />}
