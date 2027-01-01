@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['website-reopening-checklist', 'open-sign'],
   ['logo-refresh-vs-rebrand', 'gift-box'],
   ['out-of-stock-product-pages-seo', 'sold-out'],
   ['how-to-turn-customer-feedback-into-a-case-study', 'case-study'],
@@ -296,6 +297,20 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'open-sign' && (
+        <g stroke="#171715" strokeWidth="4">
+          <path d="M186 172 320 53 444 131" fill="none" />
+          <circle cx="320" cy="53" r="10" fill="#faf8f2" />
+          <g transform="rotate(-9 320 210)">
+            <rect x="150" y="142" width="360" height="156" rx="18" fill="#171715" />
+            <rect x="140" y="132" width="360" height="156" rx="18" fill="#af422c" />
+            <rect x="151" y="143" width="338" height="134" rx="10" stroke="#faf8f2" strokeWidth="2" fill="none" />
+            <circle cx="190" cy="151" r="6" fill="#faf8f2" />
+            <circle cx="450" cy="151" r="6" fill="#faf8f2" />
+            <text x="320" y="244" textAnchor="middle" fontFamily="Georgia,serif" fontSize="95" fill="#faf8f2" stroke="none">OPEN</text>
+          </g>
+        </g>
+      )}
       {kind === 'gift-box' && (
         <g transform="rotate(-9 320 180)" stroke="#171715" strokeWidth="3" strokeLinejoin="round">
           <rect x="162" y="94" width="346" height="210" fill="#171715" />
