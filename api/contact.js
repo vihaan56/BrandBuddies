@@ -1,3 +1,4 @@
+import { deliverEnquiry } from '../server/services/agencyDelivery.js';
 import { getDatabase } from '../server/db/index.js';
 import { addEnquiry } from '../server/routes/studio.js';
 import { offers } from '../shared/studio.js';
@@ -89,7 +90,7 @@ export default async function handler(req, res) {
     );
     saved = true;
   } catch (error) {
-    if (slot || (!resendKey && !webhookUrl)) {
+    if (slot || (!resendKey && !webhookUrl && !process.env.BB_CRM_KEY)) {
       return res
         .status(error.status === 409 ? 409 : 503)
         .json({
@@ -112,7 +113,13 @@ export default async function handler(req, res) {
             ' IST. We’ll follow up with meeting details.'
           : 'Thank you. We received your request and will follow up by email.',
       });
-  if (!resendKey && !webhookUrl) return received();
+  const delivered = await deliverEnquiry({
+    fullName, businessName, email, phone, service, budget, description,
+  });
+  if (!resendKey && !webhookUrl) {
+    if (saved || delivered) return received();
+    return res.status(503).json({ ok: false, error: 'Please email your request directly.' });
+  }
   try {
     if (resendKey) {
       const response = await fetch('https://api.resend.com/emails', {
@@ -165,7 +172,7 @@ export default async function handler(req, res) {
 
     return received();
   } catch {
-    if (saved) return received();
+    if (saved || delivered) return received();
     return res.status(503).json({ ok: false, error: 'Please email your request directly.' });
   }
 }
