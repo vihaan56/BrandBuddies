@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 const covers = new Map([
+  ['marketplace-vs-own-website', 'notebooks'],
   ['website-reopening-checklist', 'open-sign'],
   ['logo-refresh-vs-rebrand', 'gift-box'],
   ['out-of-stock-product-pages-seo', 'sold-out'],
@@ -297,6 +298,18 @@ export default function InsightCover({ article }) {
       </defs>
       <rect width="640" height="360" fill={paper} />
       <rect width="640" height="360" fill={`url(#${id})`} />
+      {kind === 'notebooks' && ['#243b50', '#dda84f'].map((colour, i) => (
+        <g key={colour} transform={i ? 'translate(333 42) rotate(12 88 130)' : 'translate(143 58) rotate(-11 88 130)'} stroke="#171715" strokeWidth="3">
+          <rect x="8" y="9" width="176" height="246" rx="10" fill="#171715" />
+          <rect x="4" y="4" width="176" height="246" rx="10" fill="#fffaf1" />
+          <rect width="176" height="246" rx="10" fill={colour} />
+          <path d="M15 6v234" stroke="#fffaf1" strokeWidth="1.5" strokeDasharray="5 4" />
+          <rect x="34" y="55" width="110" height="81" rx="3" fill="#fffaf1" />
+          <text x="89" y="105" textAnchor="middle" fontFamily="Georgia,serif" fontSize="31" stroke="none" fill="#171715">{i ? '₹190' : '₹150'}</text>
+          <path d="M47 119h84" strokeWidth="1" />
+          <path d="M157 0v247" strokeWidth="8" />
+        </g>
+      ))}
       {kind === 'open-sign' && (
         <g stroke="#171715" strokeWidth="4">
           <path d="M186 172 320 53 444 131" fill="none" />
